@@ -1,0 +1,43 @@
+{
+  "none": {
+    "delta0_deg": 26.707760607614187,
+    "uep_right_deg": 153.29223939238585,
+    "uep_left_deg": -206.70776060761415,
+    "Ecr": 1.4127199771056025,
+    "cct_true_ms": 168.22147369384766,
+    "cct_energy_ms": 157.37152099609375,
+    "critical_jump_exact_deg": 126.58447878477165
+  },
+  "circular": {
+    "delta0_deg": 26.707760607614187,
+    "uep_right_deg": 96.37937020844282,
+    "uep_left_deg": -263.6206297915572,
+    "Ecr": 0.22165268058365972,
+    "cct_true_ms": 85.6180191040039,
+    "cct_energy_ms": 68.7103271484375,
+    "critical_jump_exact_deg": 69.67160960082863,
+    "post_clearing_trajectories": {
+      "tc=0.9*CCT": {
+        "final_delta_deg": 26.70777965900415,
+        "final_w": -4.292432535611626e-07
+      },
+      "tc=1.1*CCT": {
+        "final_delta_deg": 7858.082893740492,
+        "final_w": 28.23634163098968
+      }
+    },
+    "energy_subset_of_true_violations": 0,
+    "roa_area_wcap60": 131.98616135894193,
+    "energy_area_wcap60": 18.14947631771357,
+    "conservatism_area_ratio_wcap60": 0.13751044905651363
+  },
+  "insertion": {
+    "delta0_deg": 26.707760607614187,
+    "uep_right_deg": 102.57658603900016,
+    "uep_left_deg": -257.4234139609999,
+    "Ecr": 0.17844194687481738,
+    "cct_true_ms": 86.79580688476562,
+    "cct_energy_ms": 63.523292541503906,
+    "critical_jump_exact_deg": 75.86882543138597
+  }
+}

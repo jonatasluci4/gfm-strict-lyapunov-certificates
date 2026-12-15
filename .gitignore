@@ -1,0 +1,39 @@
+# Virtual environments and portable local tools
+env/
+.venv/
+venv/
+
+# Third-party copyrighted reference PDFs/texts (do not redistribute)
+fontes/
+
+# Internal session prompts
+PROMPT_*.md
+
+# Redundant build/submission bundles (generated locally from artigo/)
+artigo/pacote_arxiv/
+artigo/pacote_arxiv.zip
+
+# Python caches and test artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.coverage
+
+# LaTeX intermediate files
+*.aux
+*.log
+*.out
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv
+*.toc
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

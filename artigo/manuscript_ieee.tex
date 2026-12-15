@@ -1,0 +1,564 @@
+\documentclass[journal]{IEEEtran}
+\ifdefined\pdftexversion\pdfoutput=1\fi
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{cite}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\allowdisplaybreaks
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\co}{\operatorname{co}}
+
+\begin{document}
+
+\title{Strict Coupled Angle--Voltage--Current-Loop Lyapunov Certificates for Grid-Forming Converter Networks Under Current Limiting}
+
+\author{J\^onatas Felipe Queiroz Lopez%
+\thanks{J.~F.~Q.~Lopez is with the Federal Institute of Education, Science and Technology of Bahia (IFBA), Salvador Campus, Salvador, BA, Brazil (e-mail: jonatas.bazinga@gmail.com; ORCID: 0009-0007-9621-9881).}%
+\thanks{This work received no external funding. All simulation, certification, and verification scripts and JSON datasets are openly available at \url{https://github.com/jonatasluci4/gfm-strict-lyapunov-certificates}.}}
+
+\maketitle
+
+\begin{abstract}
+Transient stability certification of multi-converter grid-forming (GFM) networks under current limiting remains a major barrier to 100\% inverter-based power systems. Recent network energy constructions eliminate mode switching across current saturation, yet suffer from three structural limitations: (i) severe conservatism because damping dissipation is ignored (certifying only 10.00\%--20.66\% of the true region of attraction (ROA) in two-GFM benchmarks), (ii) non-strictness ($\dot E=0$ whenever $\omega=0$), preventing input-to-state stability (ISS) interconnection with faster converter dynamics, and (iii) reliance on fixed internal voltage magnitudes and instantaneous current loops, which can produce 4.0\%--20.7\% false positives under reactive voltage droop and finite inner-loop bandwidth. This paper develops a unified, globally $C^1$ strict Lyapunov framework across all $2^N$ current-limiting regimes. First, we prove that the Kron-reduced network potential satisfies the exact coupled gradient identities $\partial U_{\mathrm{eff}}/\partial\theta_k = P_{e,k}$ and $E_k\,\partial U_{\mathrm{eff}}/\partial E_k = Q_{e,k}$ via Danskin's envelope theorem, yielding a Bregman--logarithmic coupled potential $W_{\mathrm{tot}}(\theta,E)$ that regulates internal voltage under total saturation and cancels Maxwell $P$--$V$ reciprocity algebraically. Second, we construct a damped-momentum-modulated strict Lyapunov function $V = V_0\phi(z)$ with $\dot z = -c^\top g_\theta$ independent of $\omega$ even for heterogeneous $M,D$; in reduced 1-DoF benchmarks, formal interval certification expands certified ROA area to 45.12\% ($D_p=10$) and 56.47\% ($D_p=20$), surpassing degree-6 sum-of-squares (38.51\%) and certifying the post-fault B2 case of Zhou and Gu with zero violations. Third, we prove a Saberi--Khalil singular-perturbation certificate using an intrinsic dissipation norm and a $\tau_i$-adaptive weight $\theta_c(\tau_i)=\Theta(\tau_i)$ that achieves 67\%--82\% of the exact physical Hopf limit $\tau_i^{\mathrm{Hopf}}$ and recovers certified post-fault critical clearing times (CCTs) by up to $43.7\times$ ($0.87\to 38.06\,$ms at $\tau_i=0.5\,$ms in $N=2$; $127.12\to 216.84\,$ms in a Kundur-style $N=4$ network) with zero violations. A semismooth Newton KCL solver accelerates multi-GFM simulations by $20.4\times$--$44.3\times$ at $\le 5.7\times 10^{-14}$ accuracy.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Current limiting, grid-forming converters, Lyapunov direct method, region of attraction, singular perturbation, transient stability, voltage droop.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{T}{he} rapid replacement of synchronous generators with grid-forming (GFM) voltage-source converters introduces fundamental large-signal stability challenges during grid faults~\cite{huang2019transient,rokrok2022transient,baeckeland2025large}. Unlike synchronous machines that tolerate 5--7\,pu short-circuit overcurrents thermally, semiconductor switches enforce tight current limits (typically 1.1--1.5\,pu) via circular current saturation, virtual-impedance insertion, or hybrid limiters~\cite{kkuni2021effects,fan2022equivalent,avila2024impact,arjomandi2025modeling}. Once activated, current limiting reshapes the power--angle characteristics, introduces nonsmooth corners in the vector field, shrinks the stability margin, and can induce loss of synchronism or voltage collapse.
+
+Most existing large-signal analyses focus on a single GFM converter connected to an infinite bus or Th\'evenin equivalent~\cite{shuai2019transient,kkuni2021effects,fan2022equivalent,arjomandi2025modeling,kim2025asymmetrical}. Multi-converter studies have relied predominantly on electromagnetic transient (EMT) time-domain simulations~\cite{avila2024impact} or specialized parallel-inverter models~\cite{li2025synchronization,wang2025multiparallel}. Recently, Zhou and Gu~\cite{zhou2026energy} introduced a landmark network-level energy construction for Kron-reduced inductive GFM networks with monotone reactive current-limiting ports, proving $\dot E = -\omega^\top D\omega \le 0$ without switching energy functions across saturation boundaries.
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\caption{Comparison of Recent GFM Transient Stability Studies Under Current Limiting}
+\label{tab:lit_gaps}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Feature & \cite{kkuni2021effects} & \cite{avila2024impact} & \cite{arjomandi2025modeling} & \cite{kim2025asymmetrical} & \cite{zhou2026energy} & \textbf{Ours} \\
+\midrule
+Multi-GFM ($N\ge 3$) & Sim. & Sim.(4) & No(1) & No(1) & Th.(2) & \textbf{Yes(1--4)} \\
+Formal Lyapunov & No & No & No & No & Energy & \textbf{Strict $C^1$} \\
+Credits $D\omega$ & No & No & Num. & No & No & \textbf{Yes} \\
+Dynamic $q$--$V$ & No & Sim. & No & No & No & \textbf{Yes(2A)} \\
+Inner loop ($\tau_i$) & No & Sim. & Part. & Part. & No & \textbf{Yes(2B)} \\
+Voltage corridor & No & No & No & No & No & \textbf{Yes} \\
+Heterog.\ $D_k/M_k$ & No & Sim. & N/A & N/A & No & \textbf{Yes} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Despite its elegance, the energy framework of~\cite{zhou2026energy} leaves four open gaps summarized in Table~\ref{tab:lit_gaps}:
+\begin{enumerate}
+\item \emph{Severe conservatism:} Because $\dot E = -\omega^\top D\omega$ ignores damping in the sublevel set $\Omega_{E_{\mathrm{cr}}}$, the certified ROA covers only $20.66\%$ of the true ROA in the two-GFM circular benchmark ($D_p=10$) and drops to $10.00\%$ when $D_p=20$, failing to certify even the paper's own stable post-fault case~B2 ($T_{\mathrm{cl}}=46.8\,$ms, $E/E_{\mathrm{cr}}=1.203$).
+\item \emph{Non-strictness:} Since $\dot E = 0$ on the entire subspace $\omega=0$, $E$ cannot supply strict quadratic decay bounds required by input-to-state stability (ISS) or singular perturbation theorems~\cite{saberi1984quadratic,khalil2002nonlinear}.
+\item \emph{Fixed internal voltage and omitted inner loops:} Assuming constant $|E_k|$ and algebraic port currents yields false positives when reactive $q$--$V$ droop or finite inner-loop time constants $\tau_i>0$ are present. Indeed,~\cite{zhou2026energy} reports that EMT simulations lose synchronism at $60.55^\circ < 60.98^\circ$ (0.7\% below the reduced-model energy threshold) and explicitly notes that ``transient angle stability alone does not ensure voltage stability.''
+\item \emph{Scalability and numerical validation beyond $N=2$:} Numerical verification in~\cite{zhou2026energy} is limited to two series-connected GFMs with uniform damping-to-inertia ratio $\gamma = D_1/M_1 = D_2/M_2$, and its EMT code remains unreleased.
+\end{enumerate}
+
+To close these gaps, this paper makes five main contributions:
+\begin{enumerate}
+\item \textbf{Coupled Gradient Structure Under All $2^N$ Saturations (Theorem~\ref{thm:danskin}):} Using Danskin's envelope theorem~\cite{danskin1967theory} and strict convexity of inductive line terms, we prove that $U_{\mathrm{eff}}(\theta,E)$ is globally $C^1$ across all $2^N$ saturation regimes (including degenerate all-saturated flat valleys) and satisfies both $\partial U_{\mathrm{eff}}/\partial\theta_k = P_{e,k}$ and $E_k\,\partial U_{\mathrm{eff}}/\partial E_k = Q_{e,k}$. This induces a Bregman--logarithmic coupled potential $W_{\mathrm{tot}}(\theta,E)$ (Proposition~\ref{prop:bregman}) that cancels Maxwell $P$--$V$ reciprocity algebraically and naturally prevents internal voltage collapse ($E_k\to 0^+$).
+\item \textbf{Strict Damped-Momentum Lyapunov Certificate (Theorems~\ref{thm:strict_red} and~\ref{thm:strict_2a}):} Introducing a damping-weighted projection $\Pi_D$ and the scalar damped-momentum invariant $z = c^\top(D(\theta-\theta_0)+M\omega)$ whose derivative $\dot z = -c^\top g_\theta(\theta,E)$ is identically independent of $\omega$ even for heterogeneous $M,D$ and dynamic $E(t)$, we construct a globally $C^1$ strict Lyapunov function $V = V_0\phi(z)$ that certifies both synchronism and safe voltage corridors $E_k(t)\in(E_{\min},E_{\max})$. In 1-DoF reduced benchmarks, gap-free adaptive interval arithmetic proves 45.12\% ($D_p=10$) and 56.47\% ($D_p=20$) ROA coverage---surpassing piecewise degree-6 sum-of-squares (SOS)~\cite{tan2008stability} (38.51\%, Theorem~\ref{thm:sos}) and formally certifying case~B2.
+\item \textbf{Demonstration of Reduced-Model False Positives:} We establish quantitatively that reduced-angle certificates produce 4.0\%--20.7\% false positives and non-conservative CCTs once $q$--$V$ droop and inner current-loop lags are introduced, and explain why naive decoupled ISS over $V_\theta$ breaks structurally for $n_q > 0.124$.
+\item \textbf{Intrinsic-Dissipation Singular Perturbation and $\tau_i$-Adaptive Weighting (Theorem~\ref{thm:sk_2b} and Proposition~\ref{prop:adaptive_theta}):} For $5N$-state networks with $dq$ inner current-loop dynamics ($\tau_i>0$), we derive a Saberi--Khalil composite certificate using the intrinsic dissipation norm $\psi_s=\sqrt{-\dot V_s|_{\mathrm{nom}}}$ and Clarke generalized derivatives~\cite{clarke1983optimization} at saturation kinks, proving local bandwidth limits $\tau_{i,\mathrm{loc}}^{\max}$ reaching 67\%--82\% of the exact physical Hopf boundary $\tau_i^{\mathrm{Hopf}}$ (15$\times$--148$\times$ sharper than Euclidean ISS). Furthermore, solving the exact open weight interval $(\theta_{c,\min}(\tau_i),\theta_{c,\max}(\tau_i))$ with $\theta_{c,\min}(\tau_i)=\frac{\tilde\beta_1^2}{4}\tau_i+O(\tau_i^2)$ eliminates post-fault jump conservatism at $t_c^+$, lifting certified Level~2B CCTs by up to $43.7\times$ with monotonic recovery $\lim_{\tau_i\to 0^+}\mathrm{CCT}_{\mathrm{2B}}(\tau_i)=\mathrm{CCT}_{\mathrm{2A}}$.
+\item \textbf{Fast Semismooth Newton KCL Solver and Multi-GFM Validation ($N=1$--$4$):} We develop a damped semismooth Newton KCL solver with Levenberg--Marquardt regularization that achieves $20.4\times$--$44.3\times$ speedup over L-BFGS-B at $\le 5.7\times 10^{-14}$ accuracy, enabling validation on $N=3$ radial/ring topologies across all saturation combinations and a four-GFM Kundur-style two-area network~\cite{kundur1994power,avila2024impact} with zero violations.
+\end{enumerate}
+
+Throughout the paper, we explicitly distinguish mathematically proved results (marked \emph{[Proved]}) from high-dimensional numerical certifications (marked \emph{[Num.~Verified]}).
+
+\section{System Modeling and Coupled Gradient Structure}
+
+\subsection{Three-Tier Physical Hierarchy}
+Consider a connected, lossless, Kron-reduced inductive network~\cite{dorfler2013kron} of $N\ge 1$ GFM buses with symmetric susceptance matrix $B\in\R_{\ge 0}^{N\times N}$ ($B_{ii}=0$, Laplacian $L=\diag(B\1)-B$) and optional infinite bus $V_{\inf}\angle 0$ coupled via $B_{\inf}\in\R_{\ge 0}^N$. Each GFM~$k$ has internal voltage phasor $\bar E_k = E_k e^{j\theta_k}$ ($E_k>0$) and reactive current-limiting port~\cite{zhou2026energy}
+\begin{equation}
+\bar I_{\mathrm{alg},k} = -j\, y_k(\Delta V_k)(\bar E_k - \bar V_k), \quad y_k(a) := \frac{f_k(a)}{a},
+\label{eq:port}
+\end{equation}
+where $\Delta V_k = |\bar E_k - \bar V_k|$ and $f_k:[0,\infty)\to[0,\infty)$ is continuous, non-decreasing, $f_k(0)=0$, and coercive ($f_k(a)\ge \underline I_k > 0$ for large $a$). We treat both benchmark limiters of~\cite{zhou2026energy}:
+\begin{itemize}
+\item \emph{Reactive circular limiter:} $f_k(a) = \min(a/X_{0,k},\, I_{\max,k})$, which is $C^0$ with a nonsmooth corner at $a = X_{0,k}I_{\max,k}$;
+\item \emph{Impedance insertion:} $a = I[X_{0,k} + k_{\mathrm{ins}}\max(I - I_{\mathrm{th},k},\, 0)]$, inverted uniquely for $I = f_k(a)$, with a $C^0$ corner at $I=I_{\mathrm{th},k}$.
+\end{itemize}
+Terminal bus voltages $\bar V\in\C^N$ satisfy Kirchhoff's current law (KCL), which is the stationarity condition $\nabla_{\bar V} U_{\mathrm{net}}(\theta,E,\bar V)=0$ of the strictly convex-in-differences network potential
+\begin{equation}
+\begin{aligned}
+&U_{\mathrm{net}}(\theta,E,\bar V) = \sum_{k=1}^N U_k(|\bar E_k-\bar V_k|) \\
+&\; + \frac{1}{2}\!\sum_{i<j} B_{ij}|\bar V_i-\bar V_j|^2 + \frac{1}{2}\!\sum_{k=1}^N B_{\inf,k}|\bar V_k - V_{\inf}|^2,
+\end{aligned}
+\label{eq:unet}
+\end{equation}
+where $U_k(a) = \int_0^a f_k(s)\,ds$. The effective potential is
+\begin{equation}
+U_{\mathrm{eff}}(\theta,E) := \min_{\bar V\in\C^N} U_{\mathrm{net}}(\theta,E,\bar V),
+\label{eq:ueff}
+\end{equation}
+and the algebraic active and reactive power injections are $P_{e,k}(\theta,E)=\operatorname{Re}\{\bar E_k\bar I_{\mathrm{alg},k}^*\}$ and $Q_{e,k}(\theta,E)=\operatorname{Im}\{\bar E_k\bar I_{\mathrm{alg},k}^*\}$.
+
+We study three nested dynamical tiers:
+\begin{enumerate}
+\item \textbf{Reduced Angle Model (2$N$ states,~\cite{zhou2026energy}):} $E_k \equiv E_k^*$ constant,
+\begin{equation}
+\dot\theta = \omega, \qquad M\dot\omega = P_0 - P_e(\theta) - D\omega,
+\label{eq:red_dyn}
+\end{equation}
+with arbitrary heterogeneous $M=\diag(M_k)\succ 0$, $D=\diag(D_k)\succ 0$, and effective power $P_0$ ($\1^\top P_0 = 0$ if $B_{\inf}=0$).
+\item \textbf{Level~2A --- Coupled Angle--Voltage Model (3$N$ states):} Internal voltage magnitudes evolve via first-order reactive $q$--$V$ droop,
+\begin{align}
+&\dot\theta_k = \omega_k,\;\; M_k\dot\omega_k = P_{0,k} - P_{e,k}(\theta,E) - D_k\omega_k, \label{eq:2a_ang}\\*
+&\tau_{v,k}\dot E_k = E_k^* - E_k - n_{q,k}\big(Q_{e,k}(\theta,E) - Q_k^*\big), \label{eq:2a_volt}
+\end{align}
+with $\tau_{v,k}>0$, $n_{q,k}>0$, and safe voltage corridor $E_k\in(E_{\min},E_{\max})$.
+\item \textbf{Level~2B --- Inner $dq$ Current-Loop Model (5$N$ states):} Expressing the converter current in its local $dq$ frame $\hat I_k := e^{-j\theta_k}\bar I_k = \hat I_{d,k} + j\hat I_{q,k}$ with saturated algebraic reference $\hat I_{\mathrm{ref},k}^{\mathrm{sat}}(\theta,E) := e^{-j\theta_k}\bar I_{\mathrm{alg},k}(\theta,E)$, first-order current tracking with time constant $\tau_{i,k}>0$ gives
+\begin{equation}
+\begin{aligned}
+\tau_{i,k}\dot{\hat I}_k &= \hat I_{\mathrm{ref},k}^{\mathrm{sat}}(\theta,E) - \hat I_k, \\
+P_{e,k}^{\mathrm{2B}} &= E_k\hat I_{d,k}, \qquad Q_{e,k}^{\mathrm{2B}} = -E_k\hat I_{q,k}.
+\end{aligned}
+\label{eq:2b_curr}
+\end{equation}
+Because $\hat I_{\mathrm{ref},k}^{\mathrm{sat}}(\theta+\alpha\1,E)=\hat I_{\mathrm{ref},k}^{\mathrm{sat}}(\theta,E)$ when $B_{\inf}=0$, the fast loop is strictly invariant to uniform center-of-inertia (CoI) angle shifts. Defining the fast boundary-layer error $\tilde x_f := (\tilde I_d,\tilde I_q)\in\R^{2N}$ with $\tilde I_k := \hat I_k - \hat I_{\mathrm{ref},k}^{\mathrm{sat}}(\theta,E)$, power mismatches are exact linear functions $\Delta P_k = E_k\tilde I_{d,k}$ and $\Delta Q_k = -E_k\tilde I_{q,k}$, casting Level~2B into canonical singular-perturbation form:
+\begin{equation}
+\begin{aligned}
+\dot x_s &= f_s(x_s) + G_s(x_s)\tilde x_f, \\
+\dot{\tilde x}_f &= -\mathcal{T}_i^{-1}\tilde x_f - J_h(x_s)\big(f_s(x_s)+G_s(x_s)\tilde x_f\big),
+\end{aligned}
+\label{eq:sp_canon}
+\end{equation}
+where $x_s=(\theta,\omega,E)$, $h(x_s)=(\hat I_{d,\mathrm{ref}}^{\mathrm{sat}},\hat I_{q,\mathrm{ref}}^{\mathrm{sat}})^\top$, $\mathcal{T}_i=\diag(\tau_i,\tau_i)$, and $G_s(x_s)\tilde x_f = [0,\; -M^{-1}(E\odot\tilde I_d),\; \tau_v^{-1}(n_q\odot E\odot\tilde I_q)]^\top$.
+\end{enumerate}
+
+\subsection{Coupled Gradient Identity and Global \texorpdfstring{$C^1$}{C1} Regularity}
+
+\begin{theorem}[Coupled Gradient Identity Across All $2^N$ Saturations --- \emph{Proved}]
+\label{thm:danskin}
+For any connected inductive network and monotone coercive port maps $f_k$ (including circular saturation and impedance insertion), over the entire domain $(\theta,E)\in\R^N\times\R_{>0}^N$ and across all $2^N$ saturation combinations (including degenerate all-saturated flat valleys):
+\begin{enumerate}
+\item The minimizer set $\mathcal{V}^*(\theta,E)=\arg\min_{\bar V} U_{\mathrm{net}}(\theta,E,\bar V)$ is nonempty and compact, and the port current vector $\bar I_{\mathrm{alg}}(\theta,E)$ is strictly unique across $\mathcal{V}^*(\theta,E)$;
+\item $U_{\mathrm{eff}} \in C^1(\R^N\times\R_{>0}^N)$ globally (with no first-order kinks) and satisfies
+\begin{equation}
+\begin{aligned}
+\frac{\partial U_{\mathrm{eff}}}{\partial \theta_k}(\theta,E) &= P_{e,k}(\theta,E), \\
+E_k\frac{\partial U_{\mathrm{eff}}}{\partial E_k}(\theta,E) &= Q_{e,k}(\theta,E);
+\end{aligned}
+\label{eq:coupled_grad}
+\end{equation}
+\item If $B_{\inf}=0$, $\1^\top P_e(\theta,E)\equiv 0$ and $U_{\mathrm{eff}}(\theta+\alpha\1,E)=U_{\mathrm{eff}}(\theta,E)$ for all $E\in\R_{>0}^N$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Since $f_k$ is continuous, non-decreasing, and $f_k(0)=0$, $U_k(a)=\int_0^a f_k(s)\,ds$ is convex and $C^1([0,\infty))$ with $U_k'(0)=0$, so $U_{\mathrm{net}}$ is jointly $C^1$ in $(\theta,E,\bar V)$ and coercive in $\bar V$, ensuring $\mathcal{V}^*(\theta,E)$ is nonempty and compact. At fixed $\bar V$, differentiating~\eqref{eq:unet} with $\bar E_k=E_k e^{j\theta_k}$ yields $\partial U_{\mathrm{net}}/\partial\theta_k = \operatorname{Re}\{(j\bar E_k) y_k(\bar E_k-\bar V_k)^*\}=P_{e,k}$ and $E_k\,\partial U_{\mathrm{net}}/\partial E_k = \operatorname{Re}\{\bar E_k y_k(\bar E_k-\bar V_k)^*\}=Q_{e,k}$. If $\bar V^{(1)},\bar V^{(2)}\in\mathcal{V}^*(\theta,E)$, convexity implies each quadratic line term $\frac{1}{2}B_{ij}|\bar V_i-\bar V_j|^2$ must be affine on the segment connecting them; by strict convexity, $\bar V_i^{(1)}-\bar V_j^{(1)}=\bar V_i^{(2)}-\bar V_j^{(2)}$ on every edge (and $\bar V^{(1)}=\bar V^{(2)}$ if $B_{\inf}\ne 0$). By KCL, $\bar I_{\mathrm{alg},k} = -j\sum_j B_{kj}(\bar V_k-\bar V_j)-jB_{\inf,k}(\bar V_k-V_{\inf})$ depends solely on voltage differences, so $\bar I_{\mathrm{alg}}(\theta,E)$---and hence $\nabla_{(\theta,E)} U_{\mathrm{net}}(\theta,E,\bar V)$---is a singleton over $\mathcal{V}^*(\theta,E)$. Danskin's envelope theorem~\cite{danskin1967theory} therefore guarantees $U_{\mathrm{eff}}\in C^1(\R^N\times\R_{>0}^N)$ with exact classical gradient~\eqref{eq:coupled_grad}. Finally, when $B_{\inf}=0$, $\sum_k \bar E_k\bar I_{\mathrm{alg},k}^* = j\sum_k y_k|\bar E_k-\bar V_k|^2 + j\bar V^* L\bar V \in j\R$, proving $\1^\top P_e\equiv 0$.
+\end{IEEEproof}
+
+\begin{remark}[Total-Saturation Voltage Degeneracy]
+When $B_{\inf}=0$ and all $N$ circular ports saturate ($f_k'(a_k)=0$), each port Hessian $H_k = \frac{I_{\max,k}}{a_k}(I_2 - u_k u_k^\top)$ has rank~$1$ with radial nullspace $u_k=(\bar E_k-\bar V_k)/a_k$. For $N\ge 3$ with non-collinear $u_k$, $\nabla_{\bar V\bar V}^2 U_{\mathrm{net}} \succ 0$ stays nonsingular; only in collinear cases (e.g., $N=2$ with $I_{\max,1}=I_{\max,2}$) does a flat valley in $\bar V$ appear~\cite{zhou2026energy}, yet Theorem~\ref{thm:danskin} confirms that $U_{\mathrm{eff}}$, $P_e$, and $Q_e$ remain unique and $C^1$.
+\end{remark}
+
+\section{Strict Damped-Momentum Lyapunov Certificates}
+
+\subsection{Coupled Bregman--Logarithmic Potential (Level~2A)}
+Let $(\theta_0,0,E_0)$ be a stable equilibrium point (SEP) of~\eqref{eq:2a_ang}--\eqref{eq:2a_volt} with $E_{0,k}>0$, and define the no-load effective voltage $E_{\mathrm{eq},k}^* := E_k^* + n_{q,k}Q_k^* = E_{0,k} + n_{q,k}Q_{e,k}(\theta_0,E_0) > 0$.
+
+\begin{proposition}[Bregman Potential and Coupled Energy --- \emph{Proved}]
+\label{prop:bregman}
+Define the coupled potential and natural energy:
+\begin{multline}
+W_{\mathrm{tot}}(\theta,E) := U_{\mathrm{eff}}(\theta,E)-U_{\mathrm{eff}}(\theta_0,E_0)-P_0^\top(\theta-\theta_0) \\
++ \sum_{k=1}^N \frac{E_k - E_{0,k} - E_{\mathrm{eq},k}^*\ln(E_k/E_{0,k})}{n_{q,k}},
+\label{eq:wtot}
+\end{multline}
+\begin{equation}
+E_{\mathrm{acop}}(\theta,\omega,E) := \frac{1}{2}\omega^\top M\omega + W_{\mathrm{tot}}(\theta,E).
+\label{eq:eacop}
+\end{equation}
+Then $W_{\mathrm{tot}}\in C^1(\R^N\times\R_{>0}^N)$, the voltage droop~\eqref{eq:2a_volt} is the exact gradient flow $\dot E = -R_v(E)\,g_E(\theta,E)$ with $g_E := \nabla_E W_{\mathrm{tot}}$ and $R_v(E):=\diag(n_{q,k}E_k/\tau_{v,k})\succ 0$, and
+\begin{equation}
+\begin{aligned}
+\dot E_{\mathrm{acop}} &= -\omega^\top D\omega - g_E^\top R_v(E) g_E \\
+&= -\omega^\top D\omega - \sum_{k=1}^N \frac{\tau_{v,k}}{n_{q,k}E_k}\dot E_k^2 \le 0.
+\end{aligned}
+\label{eq:eacop_dot}
+\end{equation}
+Moreover, the logarithmic barrier $\sum_k \frac{1}{n_{q,k}}[(E_k-E_{0,k})-E_{\mathrm{eq},k}^*\ln(E_k/E_{0,k})]\to +\infty$ as $E_k\to 0^+$ or $E_k\to+\infty$, strictly regulating internal voltage magnitudes even under simultaneous saturation of all $N$ converters.
+\end{proposition}
+
+\begin{IEEEproof}
+By~\eqref{eq:coupled_grad}, $\frac{\partial W_{\mathrm{tot}}}{\partial E_k} = \frac{Q_{e,k}}{E_k} + \frac{1}{n_{q,k}}(1-\frac{E_{\mathrm{eq},k}^*}{E_k}) = -\frac{\tau_{v,k}}{n_{q,k}E_k}\dot E_k$. Differentiating~\eqref{eq:eacop} along~\eqref{eq:2a_ang}--\eqref{eq:2a_volt} with $g_\theta := \nabla_\theta W_{\mathrm{tot}} = P_e(\theta,E)-P_0$ immediately yields~\eqref{eq:eacop_dot}.
+\end{IEEEproof}
+
+Like the angle energy of~\cite{zhou2026energy}, $E_{\mathrm{acop}}$ is non-strict ($\dot E_{\mathrm{acop}}=0$ whenever $\omega=0$ and $g_E=0$) and ignores $D\omega$ in its sublevel set.
+
+\subsection{Damped-Momentum-Modulated Strict Lyapunov Construction}
+To credit damping dissipation, accommodate arbitrary heterogeneous $M_k,D_k$, and capture the strong phase-portrait asymmetry induced by $P_0\ne 0$ (where 47.1\% of the true two-GFM ROA lies in the $\delta\ge u_R, \omega<0$ wing), define the damping-weighted projection $\Pi_D := I_N - \frac{\1\1^\top D}{\1^\top D\1}$ (if $B_{\inf}=0$) or $\Pi_D:=I_N$ (if $B_{\inf}\ne 0$), $\psi(\theta):=\Pi_D(\theta-\theta_0)$, and the \emph{scalar damped-momentum invariant}
+\begin{equation}
+z(\theta,\omega) := c^\top\big(D(\theta-\theta_0) + M\omega\big),
+\label{eq:z_inv}
+\end{equation}
+where $c\in\R^N$ is a unit vector ($c^\top D\1 = 0$ if $B_{\inf}=0$) aligned with the dominant power-transfer/UEP direction.
+
+\begin{lemma}[Exact $\omega$-Cancellation in $\dot z$ --- \emph{Proved}]
+\label{lem:zdot}
+For any $N\ge 1$, arbitrary heterogeneous $M,D\succ 0$, and dynamic voltages $E(t)\in\R_{>0}^N$, $z$ is shift-invariant ($z(\theta+\alpha\1,\omega)=z(\theta,\omega)$ if $B_{\inf}=0$) and satisfies identically
+\begin{equation}
+\dot z(\theta,\omega,E) = c^\top\big(D\omega - g_\theta(\theta,E) - D\omega\big) = -c^\top g_\theta(\theta,E).
+\label{eq:zdot}
+\end{equation}
+\end{lemma}
+
+Now introduce the bounded smooth modulation $\phi(z) := \phi_{\min} + (1-\phi_{\min})\sigma((z-z_0)/\sigma_z)\in(\phi_{\min},1)$ with $\sigma(u)=(1+e^{-u})^{-1}$, $\phi_{\min}\in(0,1]$, $\sigma_z>0$, whose log-derivative satisfies $0<\psi_\phi(z):=\phi'(z)/\phi(z)\le \frac{1}{\sigma_z}\frac{1-\sqrt{\phi_{\min}}}{1+\sqrt{\phi_{\min}}}$, and define
+\begin{align}
+V_{0,\mathrm{2A}}(\theta,\omega,E) &:= \frac{1}{2}\omega^\top M\omega + \varepsilon\psi^\top M\omega \nonumber\\
+&\quad + \frac{1}{2}\psi^\top K\psi + \beta W_{\mathrm{tot}}(\theta,E), \label{eq:v0_2a}\\
+V_{\mathrm{2A}}(\theta,\omega,E) &:= V_{0,\mathrm{2A}}(\theta,\omega,E)\,\phi\big(z(\theta,\omega)\big), \label{eq:v_2a}
+\end{align}
+with $\varepsilon>0$, $K=K^\top\succ 0$, $\beta>0$. Fixing $E\equiv E^*$ recovers the reduced-angle certificate $V(\theta,\omega)$ of Experiment~1 ($W_{\mathrm{tot}}\equiv U_{\mathrm{tot}}$).
+
+\begin{theorem}[Reduced-Angle Strict Certificate and Exact UEP Alignment --- \emph{Proved}]
+\label{thm:strict_red}
+For the reduced model~\eqref{eq:red_dyn}, $V(\theta,\omega) = V_0\phi(z)\in C^1(\R^{2N})$ globally (no kinks across any of the $2^N$ saturation boundaries), is radially unbounded in $\omega$ ($V\ge\phi_{\min}V_0\to\infty$), and has classical time derivative
+\begin{equation}
+\begin{aligned}
+\dot V = \phi(z)\Big[&-\omega^\top A(\varepsilon)\omega + r(\theta)^\top\omega \\
+&- \varepsilon(\theta-\theta_0)^\top g_\theta(\theta) - \psi_\phi(z)(c^\top g_\theta)V_0\Big],
+\end{aligned}
+\label{eq:vdot_red}
+\end{equation}
+where $A(\varepsilon):=D-\frac{\varepsilon}{2}(\Pi_D^\top M+M\Pi_D)$ and $r(\theta):=(\beta-1)g_\theta + \Pi_D^\top(K-\varepsilon D)\Pi_D(\theta-\theta_0)$. In particular:
+\begin{enumerate}
+\item (\emph{Pure Cancellation}, $K=\varepsilon D,\beta=1,\phi_{\min}=1$): $r(\theta)\equiv 0$, so $\dot V_{\mathrm{cancel}} = -\omega^\top A(\varepsilon)\omega - \varepsilon(\theta-\theta_0)^\top g_\theta < 0$ strictly for every $0<\varepsilon<\varepsilon_{\max}:=[\lambda_{\max}(D^{-1/2}\sym(\Pi_D^\top M)D^{-1/2})]^{-1}$ and all $\theta\in\mathcal{D}_+:=\{\theta:(\theta-\theta_0)^\top g_\theta(\theta)>0\}$, without Lipschitz or convexity assumptions on $P_e$.
+\item (\emph{UEP Tangential Alignment}): In 1-DoF ($K=\alpha>\varepsilon D$), matching the slope of $\dot V_0=0$ and $V_0=\text{const.}$ at the right UEP $(u_R,0)$ ($g'(u_R)=-kM<0$) gives $s:=\alpha/(\varepsilon M)=\frac{\gamma+\sqrt{\gamma^2+4k}}{2}=-\lambda_s$, aligning $\Omega_{c^*}^0$ directly to the UEP stable eigenvector so it enters the $\delta>u_R, \omega<0$ wing while $\beta\approx 1-(\alpha-\varepsilon D)/K_0$ preserves local strictness at the SEP.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Differentiating~\eqref{eq:v0_2a} with $E\equiv E^*$ uses $\Pi_D^\top D = D\Pi_D = \Pi_D^\top D\Pi_D$ and $\psi^\top g_\theta = (\theta-\theta_0)^\top g_\theta$ (since $\1^\top g_\theta=0$ if $B_{\inf}=0$), yielding~\eqref{eq:vdot_red} via Lemma~\ref{lem:zdot}. In pure cancellation, uniform modes $\omega=\alpha\1$ satisfy $\omega^\top A(\varepsilon)\omega = \alpha^2\1^\top D\1>0$ because $\Pi_D\1=0$, so $A(\varepsilon)\succ 0$ on all of $\R^N$ even for heterogeneous $D_k/M_k$. Setting $\frac{d\omega}{d\delta}|_{\dot V_0=0} = \frac{\varepsilon g'(u_R)}{\alpha-\varepsilon D} = -\frac{\alpha}{\varepsilon M}$ yields $s(s-\gamma)=k$, proving $s=-\lambda_s$.
+\end{IEEEproof}
+
+\begin{remark}[Comparison with Nonsmooth Lure Term $\psi=g_\theta$ via Clarke Calculus]
+An alternative candidate $V_{\mathrm{Lure}} = \frac{1}{2}\omega^\top M\omega + \varepsilon g_\theta^\top M\omega + \frac{\alpha}{2}\|g_\theta\|^2 + \beta U_{\mathrm{tot}}$ is only locally Lipschitz at circular saturation kinks, requiring Clarke's generalized Jacobian $\partial_C g_\theta = \co\{J_\sigma\}$~\cite{clarke1983optimization}. Although the saturated side is strictly more dissipative ($J_{\mathrm{sat}} = -\frac{I_{\max}}{2}\sin(\delta_{\mathrm{sat}}/2) < 0 < J_{\mathrm{lin}}$), $g_\theta(u_R)=0$ causes the cross and quadratic terms to collapse identically at the UEP, restricting $V_{\mathrm{Lure}}$ to 19.89\% ROA in $N=2$ ($D_p=10$) versus 45.12\% for our $C^1$ certificate $V$.
+\end{remark}
+
+\begin{theorem}[Coupled Angle--Voltage Strict Certificate and Voltage Corridor --- \emph{Proved}]
+\label{thm:strict_2a}
+For the Level~2A system~\eqref{eq:2a_ang}--\eqref{eq:2a_volt}, $V_{\mathrm{2A}}\in C^1(\R^{2N}\times\R_{>0}^N)$ globally across all $2^N$ saturation regimes with exact classical derivative
+\begin{equation}
+\begin{aligned}
+\dot V_{\mathrm{2A}} = \phi(z)\Big[&-\omega^\top A(\varepsilon)\omega + r(\theta,E)^\top\omega - \varepsilon(\theta-\theta_0)^\top g_\theta \\
+&- \beta g_E^\top R_v(E)g_E - \psi_\phi(z)(c^\top g_\theta)V_{0,\mathrm{2A}}\Big].
+\end{aligned}
+\label{eq:vdot_2a}
+\end{equation}
+Let $H_W=\nabla^2 W_{\mathrm{tot}}(\theta_0,E_0)=\bigl[\begin{smallmatrix}H_{\theta\theta}&H_{\theta E}\\H_{\theta E}^\top&H_{EE}\end{smallmatrix}\bigr]$ be the symmetric SEP Hessian (with $H_{\theta E}=\frac{\partial P_e}{\partial E}|_0 = (\frac{\partial(Q_e/E)}{\partial\theta})^\top|_0$ by Maxwell reciprocity), and $Q$ an orthonormal basis of $\1^\perp$ (or $I_N$ if $B_{\inf}\ne 0$). In reduced coordinates $x_s=(Q^\top(\theta-\theta_0),\,\omega/w_s,\,E-E_0)$, the local quadratic forms $V_{\mathrm{2A}}\approx\frac{1}{2}x_s^\top P_{\mathrm{loc,2A}}x_s$ and $\dot V_{\mathrm{2A}}\approx-\frac{1}{2}x_s^\top Q_{\mathrm{loc,2A}}x_s$ are strictly positive definite in pure cancellation whenever $\tilde H_W = \bigl[\begin{smallmatrix}S_\theta & S_{\theta E}\\S_{\theta E}^\top & S_E\end{smallmatrix}\bigr]\succ 0$ and
+\begin{equation}
+\begin{aligned}
+0 < \varepsilon < \varepsilon_{\max,\mathrm{2A}} &:= \min\!\Big(\varepsilon_{\max}, \\
+&\qquad 4\big/\lambda_{\max}\big(S_{\mathrm{Schur}}^{-1/2}M_E S_{\mathrm{Schur}}^{-1/2}\big)\Big),
+\end{aligned}
+\label{eq:eps_max_2a}
+\end{equation}
+where $S_{\mathrm{Schur}}:=S_\theta - S_{\theta E}S_E^{-1}S_{\theta E}^\top\succ 0$, $R_0:=R_v(E_0)$, and $M_E := S_{\theta E}S_E^{-1}R_0^{-1}S_E^{-1}S_{\theta E}^\top$. Consequently, on any compact primary-basin sublevel set $\Omega_{c^*}^0\subset\{V_{0,\mathrm{2A}}>0,\,\dot V_{\mathrm{2A}}<0\}\cup\{x_{s,0}\}$ with $c^*\le \min(c_{\dot V},\, c_{\mathrm{volt}})$ where $c_{\mathrm{volt}} := \inf_{\exists k: E_k\in\{E_{\min},E_{\max}\}} V_{\mathrm{2A}}(x_s)$:
+\begin{enumerate}
+\item Every trajectory from $\Omega_{c^*}^0$ converges exponentially to $(\theta_0,0,E_0)$ while satisfying $E_k(t)\in(E_{\min},E_{\max})$ for all $t\ge 0$ and $k=1,\dots,N$;
+\item Explicit strict quadratic/ISS constants $(c_1,\allowbreak c_2,\allowbreak c_3,\allowbreak c_4,\allowbreak \lambda_{\min})$ hold: $c_1\|x_s\|^2\le V_{\mathrm{2A}}\le\allowbreak c_2\|x_s\|^2$, $\dot V_{\mathrm{2A}}\le -c_3\|x_s\|^2 \le\allowbreak -\lambda_{\min}V_{\mathrm{2A}}$, and $\|\nabla V_{\mathrm{2A}}\|\le c_4\|x_s\|$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Equation~\eqref{eq:vdot_2a} follows directly from Proposition~\ref{prop:bregman} and Lemma~\ref{lem:zdot}. In pure cancellation ($K=\varepsilon D,\beta=1$), $r\equiv 0$ decouples $Q_{\mathrm{loc,2A}}$ into $2w_s^2 A(\varepsilon)\succ 0$ and the $(\tilde e,\tilde E)$ block. Applying the invertible transformation $(\tilde e,\tilde E)\mapsto(\tilde e,g_E)$ with $g_E=S_{\theta E}^\top\tilde e + S_E\tilde E$ casts the $(\tilde e,g_E)$ block into $\bigl[\begin{smallmatrix}\varepsilon S_{\mathrm{Schur}} & \frac{\varepsilon}{2}S_{\theta E}S_E^{-1}\\\frac{\varepsilon}{2}S_E^{-1}S_{\theta E}^\top & R_0\end{smallmatrix}\bigr]$, which is positive definite by Schur complement iff~\eqref{eq:eps_max_2a} holds. Positive invariance of $\Omega_{c^*}^0\subset\{E_{\min}<E_k<E_{\max}\}$ guarantees the voltage corridor for all $t\ge 0$.
+\end{IEEEproof}
+
+\begin{remark}[Why Decoupled ISS Fails While $V_{\mathrm{2A}}$ Succeeds]
+Treating $\Delta P(\theta,\tilde E)$ as an unsigned disturbance on the reduced-angle $V_\theta$ yields a decoupled small-gain condition $c_3 d_E > \gamma_{\theta E}\gamma_{E\theta} \iff n_q < n_q^{\max,\mathrm{ISS}} := c_3 / (L_{PE}L_{Q\theta}c_{4,\omega}\|M^{-1}\| - c_3 L_{QE,\min})$, which breaks structurally at $n_q > 0.124$ in $N=2$ ($D_p=10$) because it discards the conservative Maxwell reciprocity $H_{\theta E}=H_{E\theta}^\top$. In contrast, $W_{\mathrm{tot}}$ in~\eqref{eq:v_2a} cancels the $P$--$V$ cross-coupling algebraically and certifies $n_q=0.20$ with zero violations.
+\end{remark}
+
+\subsection{Gap-Free 1-DoF Verification: Adaptive Interval Arithmetic and Piecewise SOS Benchmark}
+In 1-DoF ($N=1$ infinite bus and homogeneous $N=2$), we verify $c^*$ \emph{without sampling gaps} via two independent formal methods:
+\begin{enumerate}
+\item \textbf{Formal Interval Proof for $V$ (\emph{Proved}):} Inside a linear ball $B_{r_{\mathrm{loc}}}(\delta_0,0)$ strictly inside the unsaturated zone, analytic Taylor remainder bounds prove $V>0$ and $\dot V<0$. Outside $B_{r_{\mathrm{loc}}}$, centered interval arithmetic with adaptive branch-and-bound propagates exact Lipschitz constants $L_P$ of $P_e(\delta)$ and an analytic quadrature error bound $\varepsilon_U = (2L_P+2L_{\mathrm{lin}})h^2 + 10^{-12}\approx 1.4\times 10^{-7}$ through $V_0$, $V$, and $\dot V/\phi$, while explicitly excluding any disconnected pocket inside the bounding box $[d_{\min},d_{\max}]\times[w_{\min},w_{\max}]$.
+\item \textbf{Piecewise Polynomial SOS Benchmark (\emph{Proved}):} Partitioning $[x_{\min},x_{\max}]$ ($x=\delta-\delta_0$) explicitly at every saturation kink $\pm\delta_{\mathrm{sat}}-\delta_0$ (or $\pm\delta_{\mathrm{th}}-\delta_0$), we fit Chebyshev polynomial envelopes $\hat g_k^\pm(x)$ with certified proportional error $\pm\kappa_k x$ on the SEP interval (ensuring exact zero at $x=0$ and analytic mesh Lipschitz slack) and uniform error $\pm\epsilon_k$ on saturated intervals.
+\end{enumerate}
+
+\begin{theorem}[Gap-Free Piecewise SOS Certificate --- \emph{Proved}]
+\label{thm:sos}
+Let $V(x,y)$ be an even-degree polynomial ($2d\in\{4,6\}$) with $V(0,0)=0$. If $\rho,\epsilon_0,\epsilon_1>0$ and SOS multipliers $\sigma_L,\sigma_R,s_k^\pm,\tau_k^\pm\in\Sigma[x,y]$ satisfy $V-\epsilon_0(x^2+y^2)\in\Sigma$, $V-\rho-\sigma_L(x_{\min}-x)\in\Sigma$, $V-\rho-\sigma_R(x-x_{\max})\in\Sigma$, and for every interval $I_k=[a_k,b_k]$ and envelope sign $s\in\{+,-\}$:
+\begin{equation}
+\begin{aligned}
+&-\dot V|_{g=\hat g_k^s} - \epsilon_1(x^2+y^2) - s_k^s(\rho-V) \\
+&\quad - \tau_k^s(x-a_k)(b_k-x)\in\Sigma[x,y],
+\end{aligned}
+\label{eq:sos_cond}
+\end{equation}
+then $\Omega_\rho=\{V\le\rho\}$ is compact, contained in $[x_{\min},x_{\max}]\times\R$, and satisfies $\dot V_{\mathrm{exact}}(x,y)\le -\epsilon_1(x^2+y^2)<0$ on $\Omega_\rho\setminus\{0\}$ (including at the nonsmooth saturation kinks).
+\end{theorem}
+
+\begin{IEEEproof}
+For any $(x,y)\in\Omega_\rho\setminus\{0\}$, $x\in I_k$ for some $k$, so $g(x)=\lambda\hat g_k^+(x)+(1-\lambda)\hat g_k^-(x)$ with $\lambda\in[0,1]$. Because $\dot V$ is affine in $g(x)$, the convex combination of~\eqref{eq:sos_cond} for $s=\pm$ proves $\dot V_{\mathrm{exact}}\le -\epsilon_1(x^2+y^2)<0$.
+\end{IEEEproof}
+
+We solve~\eqref{eq:sos_cond} via $V$--$s$ alternation~\cite{tan2008stability} in CVXPY/Clarabel, gating acceptance on both $\lambda_{\min}(Q_{\mathrm{Gram}})>-10^{-6}$ and maximum polynomial equality residual $\le 10^{-6}\ll\epsilon_0,\epsilon_1$ (achieved residuals $\le 3.1\times 10^{-9}$).
+
+\section{Compositional Singular Perturbation and \texorpdfstring{$\tau_i$}{tau\_i}-Adaptive Weighting (Level~2B)}
+
+For the $5N$-state Level~2B system~\eqref{eq:sp_canon}, finite $\tau_i>0$ acts locally as negative damping $D_{\mathrm{eff}}\approx D-\tau_i J_P$, destroying the gradient structure and inducing a Hopf bifurcation at $\tau_i^{\mathrm{Hopf}}$. Let $V_s(x_s):=V_{\mathrm{2A}}(x_s)$ be a certified Level~2A strict Lyapunov function on $\Omega_{c_s}^0\subset\{E_{\min}<E_k<E_{\max}\}$, let $V_f(\tilde x_f):=\frac{1}{2}\tilde x_f^\top W_f\tilde x_f$ with $W_f=\diag(I_N,w_q I_N)\succ 0$, $\psi_f:=\|W_f^{1/2}\tilde x_f\|_2$, and define the composite candidate with weight $\theta_c\in(0,1)$~\cite{saberi1984quadratic}:
+\begin{equation}
+V_{\mathrm{comp}}(x_s,\tilde x_f) := (1-\theta_c)\,V_s(x_s) + \theta_c\,V_f(\tilde x_f).
+\label{eq:vcomp}
+\end{equation}
+
+Instead of Euclidean comparison functions $\|x_s\|$, we adopt the \emph{intrinsic slow dissipation norm} $\psi_s(x_s):=\sqrt{-\dot V_s|_{\tilde x_f=0}(x_s)}$, which removes the inertia-to-stiffness conditioning penalty ($M$ vs.\ $K_0$). Using the closed-form coupling gradient $G_s^\top\nabla_{x_s}V_s$ (where $M$ cancels $M^{-1}$), define over $\Omega_{c_s}^0$ and all Clarke unilateral Jacobians $J_h\in\partial_C h(x_s)$ at saturation kinks:
+\begin{align}
+\tilde\beta_1(c_s) &:= \sup_{\Omega_{c_s}^0\setminus\{x_{s,0}\}} \frac{\|W_f^{-1/2}G_s^\top\nabla_{x_s}V_s\|_2}{\psi_s(x_s)}, \label{eq:b1}\\
+\tilde\beta_2(c_s) &:= \sup_{\Omega_{c_s}^0\setminus\{x_{s,0}\},\, J_h\in\partial_C h} \frac{\|W_f^{1/2}J_h f_s(x_s)\|_2}{\psi_s(x_s)}, \label{eq:b2}\\
+\gamma_f(c_s) &:= \sup_{\Omega_{c_s}^0,\, J_h\in\partial_C h} \lambda_{\max}\!\left(\sym\big(-W_f^{1/2}J_h G_s W_f^{-1/2}\big)\right). \label{eq:gf}
+\end{align}
+
+\begin{theorem}[Intrinsic-Dissipation Singular Perturbation --- \emph{Proved}]
+\label{thm:sk_2b}
+Let $\tau_i = \max_k \tau_{i,k}$. For every $(x_s,\tilde x_f)$ with $x_s\in\Omega_{c_s}^0$, every Clarke generalized time derivative $\dot{\widetilde V}_{\mathrm{comp}}$ along~\eqref{eq:sp_canon} satisfies
+\begin{equation}
+\dot{\widetilde V}_{\mathrm{comp}} \le -\begin{bmatrix}\psi_s\\\psi_f\end{bmatrix}^\top \underbrace{\begin{bmatrix}1-\theta_c & -\bar\beta(\theta_c)\\ -\bar\beta(\theta_c) & \theta_c(\frac{1}{\tau_i}-\gamma_f)\end{bmatrix}}_{M_{\mathrm{SK}}(\theta_c,\tau_i)} \begin{bmatrix}\psi_s\\\psi_f\end{bmatrix},
+\label{eq:msk}
+\end{equation}
+where $\bar\beta(\theta_c):=\frac{1}{2}\big[(1-\theta_c)\tilde\beta_1+\theta_c\tilde\beta_2\big]$. There exists $\theta_c\in(0,1)$ with $M_{\mathrm{SK}}(\theta_c,\tau_i)\succ 0$ if and only if
+\begin{equation}
+\tau_i < \tau_i^{\max}(c_s) := \frac{1}{\gamma_f(c_s) + \tilde\beta_1(c_s)\tilde\beta_2(c_s)}.
+\label{eq:tau_max}
+\end{equation}
+For any such $\theta_c$, defining $c_{\mathrm{comp}}:=(1-\theta_c)c_s$, the primary component $\Omega_{c_{\mathrm{comp}}}^0=\{(x_s,\tilde x_f):V_{\mathrm{comp}}<c_{\mathrm{comp}}\}$ is positively invariant, guarantees $x_s(t)\in\Omega_{c_s}^0\subset\{E_{\min}<E_k<E_{\max}\}$ for all $t\ge 0$, and ensures exponential convergence to $(x_{s,0},0)$. Moreover, as $c_s\to 0^+$,~\eqref{eq:b1}--\eqref{eq:tau_max} reduce to exact generalized eigenvalue problems yielding the formally proved local threshold $\tau_{i,\mathrm{loc}}^{\max}$.
+\end{theorem}
+
+\begin{IEEEproof}
+Along~\eqref{eq:sp_canon}, $\dot V_s\le -\psi_s^2 + \tilde\beta_1\psi_s\psi_f$ and $\dot{\widetilde V}_f \le -(\frac{1}{\tau_i}-\gamma_f)\psi_f^2 + \tilde\beta_2\psi_s\psi_f$ for every $J_h\in\partial_C h$, giving~\eqref{eq:msk}. Positivity of $\det M_{\mathrm{SK}}$ requires $\frac{1}{\tau_i}-\gamma_f > \frac{((1-\theta_c)\tilde\beta_1+\theta_c\tilde\beta_2)^2}{4\theta_c(1-\theta_c)}$, whose global minimum over $\theta_c\in(0,1)$ is $\tilde\beta_1\tilde\beta_2$ at $\theta_c^*=\frac{\tilde\beta_1}{\tilde\beta_1+\tilde\beta_2}$, proving~\eqref{eq:tau_max}. Finally, $V_{\mathrm{comp}}<c_{\mathrm{comp}}=(1-\theta_c)c_s$ implies $(1-\theta_c)V_s\le V_{\mathrm{comp}}<(1-\theta_c)c_s\implies V_s<c_s$, closing invariance.
+\end{IEEEproof}
+
+\subsection{Eliminating Post-Fault Jump Conservatism via \texorpdfstring{$\tau_i$}{tau\_i}-Adaptive Weighting}
+Upon instantaneous fault clearing at $t_c^+$, $\hat I_{\mathrm{ref}}^{\mathrm{sat}}$ jumps discontinuously by $O(1)$ ($\|\tilde x_f(t_c^+)\|\approx 1.3\,$pu). Using the classical $\tau_i$-independent weight $\theta_c^* = \tilde\beta_1/(\tilde\beta_1+\tilde\beta_2) = O(1)$ heavily penalizes $\theta_c^* V_f(\tilde x_f(t_c^+))$ even when $\tau_i\ll\tau_i^{\max}$, causing the paradox that faster inner loops yield \emph{smaller} certified CCTs (e.g., $0.87\,$ms at $\tau_i=0.5\,$ms vs.\ $9.62\,$ms at $\tau_i=10\,$ms in $N=2$).
+
+\begin{proposition}[$\tau_i$-Adaptive Weighting and Singular-Limit CCT Recovery --- \emph{Proved}]
+\label{prop:adaptive_theta}
+Let $a(\tau_i):=\frac{1}{\tau_i}-\gamma_f > \tilde\beta_1\tilde\beta_2$ and $d:=\tilde\beta_2-\tilde\beta_1$. Then:
+\begin{enumerate}
+\item $M_{\mathrm{SK}}(\theta_c,\tau_i)\succ 0$ holds if and only if $\theta_c\in(\theta_{c,\min}(\tau_i),\,\theta_{c,\max}(\tau_i))\subset(0,1)$, where
+\begin{equation}
+\theta_{c,\pm}(\tau_i) = \frac{a - \frac{1}{2}\tilde\beta_1 d \pm \sqrt{a(a-\tilde\beta_1\tilde\beta_2)}}{2a + \frac{1}{2}d^2};
+\label{eq:theta_itv}
+\end{equation}
+\item As $\tau_i\to 0^+$, the lower admissible weight vanishes linearly:
+\begin{equation}
+\theta_{c,\min}(\tau_i) = \frac{\tilde\beta_1^2}{4}\,\tau_i + O(\tau_i^2);
+\label{eq:theta_asymp}
+\end{equation}
+\item Choosing $\theta_c(\tau_i):=\min((1+\mu)\theta_{c,\min}(\tau_i),\,\theta_c^*)$ with fixed safety margin $\mu>0$ (here $\mu=0.5$) yields $r_{\mathrm{fast}}(\tau_i)=\sqrt{2c_{\mathrm{comp}}/\theta_c}=\Theta(\tau_i^{-1/2})\to\infty$, shrinking the post-fault penalty $\theta_c(\tau_i)V_f(\tilde x_f(t_c^+))$ to $O(\tau_i)$ and guaranteeing monotonic singular-limit recovery
+\begin{equation}
+\lim_{\tau_i\to 0^+} \mathrm{CCT}_{\mathrm{2B}}(\tau_i) = \mathrm{CCT}_{\mathrm{2A}}.
+\label{eq:cct_recovery}
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+Expanding $\det M_{\mathrm{SK}}(\theta_c,\tau_i)=-(a+\frac{d^2}{4})\theta_c^2+(a-\frac{\tilde\beta_1 d}{2})\theta_c-\frac{\tilde\beta_1^2}{4}$ gives exact discriminant $\Delta = a(a-\tilde\beta_1\tilde\beta_2)>0$ and roots~\eqref{eq:theta_itv} bracketing $\theta_c^*$. By Vieta's formula, $\theta_{c,\min}\theta_{c,\max}=\frac{\tilde\beta_1^2/4}{a+d^2/4}$; since $\theta_{c,\max}\to 1$ as $a\to\infty$,~\eqref{eq:theta_asymp} follows directly. For any post-fault state with $V_s(x_s(t_c^+))<c_s$ and bounded jump $\|\tilde x_f(t_c^+)\|\le M_I$, $V_{\mathrm{comp}}(t_c^+) = V_s(x_s(t_c^+))+O(\tau_i) < c_s - O(\tau_i) = c_{\mathrm{comp}}$ for sufficiently small $\tau_i$, establishing~\eqref{eq:cct_recovery}.
+\end{IEEEproof}
+
+Across a compact bank of three Level~2A bases (\texttt{modulated}, \texttt{cancel(0.25)}, \texttt{cancel(0.10)}) that trade off dissipation margin $A(\varepsilon)$ against slow ROA volume, we select the candidate maximizing $(c_{\mathrm{comp}}/\phi_0)\cdot\min(r_{\mathrm{fast}},2.5)$, automatically avoiding bases near their own $\tau_{i,\mathrm{reg}}^{\max}$.
+
+\section{Fast Semismooth Newton KCL Solver and Numerical Validation}
+
+\subsection{Semismooth Newton KCL Solver}
+Evaluating $P_e(\theta,E)$ and $Q_e(\theta,E)$ inside multi-GFM ODE integration requires solving $\nabla_{\bar V} U_{\mathrm{net}}(\theta,E,\bar V)=0$ thousands of times. Replacing generic L-BFGS-B with a damped semismooth Newton solver using exact piecewise-smooth port Hessians $H_k = y_k I_2 + (f_k'(a_k)-y_k)u_k u_k^\top$, an $O(N^2)$ linear-regime fast path, Levenberg--Marquardt regularization $(H+\mu I)\Delta x=-g$ for all-saturated flat valleys, and warm-start achieves $20.4\times$ speedup in $N=3$ ($279\,$ms vs.\ $5698\,$ms for a 2\,s trajectory), $37.6\times$ in $N=4$, and $44.3\times$ in $N=5$, while reducing the KCL residual to $\le 1.2\times 10^{-13}$ and agreeing with exact root finding to $\le 5.7\times 10^{-14}$ across all saturation regimes (\texttt{[0,1,2,3]} saturated) and degenerate $N=2$ flat valleys ($\le 4.4\times 10^{-16}$).
+
+\subsection{Experiment~1: Reduced-Angle Benchmarks (\texorpdfstring{$N=1,2,3,4$}{N=1,2,3,4})}
+Using the exact benchmark parameters of~\cite{zhou2026energy} (Table~I: $E_1=E_2=1\,$pu, $\omega_0=100\pi\,$rad/s, $X_{0,k}=0.1618\,$pu, $X_{12}=0.4\,$pu, $H=1\,$s, $D_p=10$, $P_0=0.8\,$pu, $I_{\max}=1.2\,$pu, $I_{\mathrm{th}}=1.0\,$pu, $k_{\mathrm{ins}}=2.35767$), our baseline reproduces $E_{\mathrm{cr}}=0.16094$ (circular, rel.\ error $2.4\times 10^{-6}$), $0.07583$ (insertion, $3.4\times 10^{-5}$), critical jumps $61.01^\circ$/$52.56^\circ$ ($4.5\times 10^{-4}$), and $E/E_{\mathrm{cr}}=1.2021$ vs.\ $1.203$ in case~B2.
+
+\begin{table*}[!t]
+\centering
+\caption{Reduced-Angle Certification ($N=1,2$): Energy~\cite{zhou2026energy} vs.\ Proposed Strict $V$ (Interval Proved) and Piecewise SOS (Proved), 0 Violations}
+\label{tab:exp1_n2}
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Case ($|\omega|\le 60$) & Energy (\%) & \textbf{Proposed $V$ (\%)} & SOS (\%) & CCT: En.\ $\to$ \textbf{$V$} / True (ms) & $\lambda_{\min}$ ($\text{s}^{-1}$) & Viol. \\
+\midrule
+$N=2$ circ.\ $D_p=5$ & 37.07 & \textbf{42.03} & 34.24 (d4) & 39.43 $\to$ 39.07 / 43.25 & 0.90 & 0 \\
+$N=2$ circ.\ $D_p=10$ & 20.66 & \textbf{45.12} & 38.51 (d6) & 41.24 $\to$ \textbf{46.86} / 49.01 & 0.68 & 0 \\
+$N=2$ circ.\ $D_p=20$ & 10.00 & \textbf{56.47} & 30.16 (d4) & 45.46 $\to$ \textbf{59.74} / 61.89 & 1.18 & 0 \\
+$N=2$ circ.\ $H=0.5$ & 17.08 & \textbf{62.14} & --- & 30.32 $\to$ \textbf{36.55} / 38.24 & 1.16 & 0 \\
+$N=2$ circ.\ $H=2.0$ & 26.55 & \textbf{39.21} & --- & 56.79 $\to$ \textbf{60.75} / 64.49 & 0.45 & 0 \\
+$N=2$ ins.\ $D_p=10$ & 16.28 & \textbf{36.40} & 19.48 (d4) & 28.44 $\to$ \textbf{34.53} / 37.14 & 1.61 & 0 \\
+$N=2$ none $D_p=10$ & 31.76 & \textbf{50.90} & --- & 83.68 $\to$ \textbf{90.85} / 91.67 & 0.30 & 0 \\
+$N=1$ inf.\ circ. & 13.75 & \textbf{32.02} & --- & 68.71 $\to$ \textbf{78.44} / 85.62 & 0.59 & 0 \\
+$N=1$ inf.\ ins. & 12.74 & \textbf{39.44} & --- & 63.52 $\to$ \textbf{79.83} / 86.80 & 0.85 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.98\textwidth]{figuras/fig1_reduced_angle_n2.pdf}
+\caption{Reduced-angle ROA certification in $N=2$ circular networks: (a) $D_p=10$ showing formal interval-proved $V$ (45.12\%) surpassing Zhou and Gu energy~\cite{zhou2026energy} (20.66\%) and degree-6 SOS (38.51\%) while formally certifying post-fault case~B2 (46.8\,ms); (b) $D_p=20$ reaching 56.47\% ($5.65\times$ energy); (c) conservatism sweep across $D_p$, $H$, and limiter type.}
+\label{fig:fig1}
+\end{figure*}
+
+Table~\ref{tab:exp1_n2} and Fig.~\ref{fig:fig1} show that our analytical $C^1$ certificate $V$ consistently outperforms both classical energy~\cite{zhou2026energy} and piecewise SOS~\cite{tan2008stability} (reaching 45.12\% at $D_p=10$, 56.47\% at $D_p=20$, and 62.14\% at $H=0.5\,$s), closing 72.4\%--89.7\% of the CCT gap and formally certifying case~B2 ($46.86 > 46.8\,$ms). In $N=2$ heterogeneous tests ($I_{\max}=[1.2,1.4]$), $V$ removes the uniform-$\gamma$ restriction of~\cite{zhou2026energy}, certifying 8.4\% vs.\ 3.7\% ($2.27\times$) for equal $\gamma$ and matching energy (4.7\%, $\lambda_{\min}=1.45\,\text{s}^{-1}$) for unequal $\gamma=(5.0,2.5)$ with 0 violations. In $N=3$ networks (1000 Monte Carlo samples per network, covering 0--3 simultaneous saturations), $V$ expands certified stable samples from 4.0\% to 13.0\% ($3.25\times$, radial circular), 2.4\% to 18.6\% ($7.88\times$, radial insertion), 10.9\% to 21.4\% ($1.96\times$, ring circular), and 10.8\% to 18.8\% ($1.75\times$, ring insertion), improving bus-3 CCT in all four networks with 0 violations. In exploratory $N=4$ networks, full synthesis takes 12.0--22.0\,s on CPU vs.\ 56--60\,s for 200 MC trajectories.
+
+\subsection{False Positives of Reduced-Angle Certificates}
+Evaluating the reduced-angle certificates of~\cite{zhou2026energy} and Experiment~1 directly on the extended Level~2A/2B simulator ($E_{\min}=0.75$, $E_{\max}=1.25\,$pu, $\tau_v=50\,$ms, 150 samples/regime) exposes substantial false positives (Fig.~\ref{fig:fig2}):
+\begin{itemize}
+\item Even at nominal $n_q=0.05$, the true critical phase jump drops from $61.01^\circ$ to $58.84^\circ$, and under realistic post-fault voltage sags ($E(0)\in[0.77,1.00]$), reduced energy~\cite{zhou2026energy} violates joint stability in 4.0\% of certified states.
+\item At $(n_q,\tau_i)=(0.10,5\,\text{ms})$ and $(0.20,10\,\text{ms})$, the critical jump falls to $56.72^\circ$ and $52.76^\circ$, reduced energy violates in 6.0\% of sagged states, reduced $V$ violates in 8.7\% and 20.7\% of Level~2B states (even with $E(0)=1\,$pu), and both reduced CCTs ($41.12\,$ms and $46.38\,$ms) become non-conservative relative to the true extended CCT ($38.50\,$ms at $n_q=0.20$).
+\end{itemize}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.78\textwidth]{figuras/fig2_false_positives.pdf}
+\caption{False positives of reduced-angle certificates on extended Level~2A/2B dynamics ($N=2$ circular, $D_p=10$): (a) violation rates across $(n_q,\tau_i)$; (b) counterexample at $t_c=40.5\,$ms ($<\mathrm{CCT}_{\mathrm{En}}^{\mathrm{red}}=41.12\,$ms) that synchronizes in the reduced model but loses synchronism and collapses in voltage under $n_q=0.20$.}
+\label{fig:fig2}
+\end{figure*}
+
+\subsection{Experiment~2A: Coupled Angle--Voltage Certification and \texorpdfstring{$n_q$}{n\_q} Sensitivity}
+With nominal $(n_q,\tau_v)=(0.05,50\,\text{ms})$, our coupled certificate $V_{\mathrm{2A}}$ achieves 0 violations across all $N=1,2$ benchmarks while guaranteeing $E_k(t)\in[0.830,1.185]\subset[0.75,1.25]\,$pu (Fig.~\ref{fig:fig3}):
+\begin{itemize}
+\item In $N=2$ circular ($D_p=10$), $V_{\mathrm{2A}}$ certifies 37.0\% of the $(\delta,\omega_\delta)$ slice ($1.69\times E_{\mathrm{acop}}=21.8\%$), 27.5\% of the coupled $(\delta,E)$ slice ($1.62\times E_{\mathrm{acop}}=17.0\%$), $3.50\times$ more 5D MC samples, and raises certified CCT from $37.62$ to $40.69\,$ms (true $46.38\,$ms).
+\item In $N=2$ circular ($D_p=20$), $V_{\mathrm{2A}}$ reaches 31.5\% in $(\delta,\omega_\delta)$ ($2.97\times$), 34.0\% in $(\delta,E)$ ($2.57\times$), $20.0\times$ in 5D MC, and CCT $41.12\to 52.94\,$ms (true $58.62\,$ms).
+\item In $N=1$ infinite-bus circular/insertion, $V_{\mathrm{2A}}$ certifies 33.6\%/38.0\% ($5.50\times$/$5.95\times E_{\mathrm{acop}}$) and CCT $65.19\to 74.37\,$ms / $57.75\to 74.81\,$ms (true $83.12\,$ms).
+\item Across the 9-point sensitivity sweep ($n_q\in\{0.02,\allowbreak 0.05,\allowbreak 0.10,\allowbreak 0.20\}$, $\tau_v\in\{20,\allowbreak 50,\allowbreak 200\}\,$ms, $D_p=20$, corridor $[0.80,1.20]$, and $Q^*=0$), decoupled ISS over $V_\theta$ fails at $n_q=0.20$ ($n_q^{\max,\mathrm{ISS}}=0.124$), whereas $V_{\mathrm{2A}}$ certifies all 9 regimes with 0 violations (Fig.~\ref{fig:fig3}c).
+\end{itemize}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.90\textwidth]{figuras/fig3_coupled_voltage_2a.pdf}
+\caption{Coupled angle--voltage certification ($V_{\mathrm{2A}}$, $N=2$ circular, $D_p=10, n_q=0.05$): (a) $(\delta,\omega_\delta)$ slice at $E=1\,$pu (37.0\% vs.\ 21.8\% for $E_{\mathrm{acop}}$); (b) $(\delta,E)$ slice at $\omega=0$ showing joint angle+voltage safety corridor $[0.75,1.25]\,$pu (27.5\% vs.\ 17.0\%, excluding orange angle-stable/voltage-violating states); (c) $n_q$ sweep demonstrating decoupled ISS failure for $n_q>0.124$ while $V_{\mathrm{2A}}$ remains valid at $n_q=0.20$.}
+\label{fig:fig3}
+\end{figure*}
+
+\subsection{Experiment~2B + Mini-Stage~2.5: Inner-Loop Bandwidth and Adaptive CCT Recovery}
+Table~\ref{tab:exp2b_sweep} and Fig.~\ref{fig:fig4} report the Level~2B sweep across $\tau_i\in\{0.5,2.0,5.0,10.0\}\,$ms with normalized adversarial auditing using exact closed-form fast-layer maximization $\tilde x_f^*(x_s)$ plus Clarke left/right kink checks.
+
+\begin{table*}[!t]
+\centering
+\caption{Level~2B Adaptive Certification ($N=2$ Circular): Fixed $\theta_c^*$ vs.\ Proposed $\theta_c(\tau_i)$ (Prop.~\ref{prop:adaptive_theta}), 0 Violations Everywhere}
+\label{tab:exp2b_sweep}
+\setlength{\tabcolsep}{6.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Case / $\tau_i$ & Base & $\theta_c(\tau_i)$ & $c_{\mathrm{comp}}$ & CCT: $\theta_c^* \to \theta_c(\tau_i)$ / True (ms) & Gain & $\max(\dot V/V)$ ($\text{s}^{-1}$) \\
+\midrule
+$D_p=10$, 0.5\,ms & \texttt{modulated} & 0.0193 & 0.1120 & 0.87 $\to$ \textbf{38.06} / 46.38 & \textbf{43.7$\times$} & $-0.099$ \\
+$D_p=10$, 2.0\,ms & \texttt{cancel(0.25)} & 0.0396 & 0.1298 & 3.50 $\to$ \textbf{32.81} / 46.38 & \textbf{9.4$\times$} & $-2.191$ \\
+$D_p=10$, 5.0\,ms & \texttt{cancel(0.10)} & 0.0941 & 0.1159 & 5.25 $\to$ \textbf{25.81} / 46.81 & \textbf{4.9$\times$} & $-1.017$ \\
+$D_p=10$, 10.0\,ms & \texttt{cancel(0.10)} & 0.3025 & 0.0892 & 9.62 $\to$ \textbf{9.62} / 47.25 & 1.0$\times$ & $-0.324$ \\
+\midrule
+$D_p=20$, 0.5\,ms & \texttt{modulated} & 0.0096 & 0.1670 & 19.25 $\to$ \textbf{48.56} / 58.62 & \textbf{2.5$\times$} & $-0.632$ \\
+$D_p=20$, 2.0\,ms & \texttt{modulated} & 0.0461 & 0.1892 & 20.56 $\to$ \textbf{48.12} / 59.06 & \textbf{2.3$\times$} & $-0.305$ \\
+$D_p=20$, 5.0\,ms & \texttt{cancel(0.25)} & 0.0537 & 0.1553 & 6.12 $\to$ \textbf{39.81} / 59.50 & \textbf{6.5$\times$} & $-0.625$ \\
+$D_p=20$, 10.0\,ms & \texttt{cancel(0.25)} & 0.1300 & 0.1428 & 11.81 $\to$ \textbf{32.38} / 60.38 & \textbf{2.7$\times$} & $-0.712$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.81\textwidth]{figuras/fig4_level2b_adaptive_hopf.pdf}
+\caption{Level~2B singular-perturbation certification: (a) $\tau_i$-adaptive weighting (Proposition~\ref{prop:adaptive_theta}) eliminates the $t_c^+$ paradox and lifts certified CCT by up to $43.7\times$ with monotonic recovery toward $\mathrm{CCT}_{\mathrm{2A}}$; (b) formally proved local threshold $\tau_{i,\mathrm{loc}}^{\max}$ reaches 67\%--82\% of the exact Hopf bifurcation limit $\tau_i^{\mathrm{Hopf}}$ across $N=1$--$4$ (15$\times$--148$\times$ sharper than Euclidean ISS).}
+\label{fig:fig4}
+\end{figure*}
+
+Proposition~\ref{prop:adaptive_theta} completely eliminates the $t_c^+$ paradox: at $\tau_i=0.5\,$ms, certified CCT leaps from $0.87\,$ms to $38.06\,$ms ($43.7\times$, recovering 93.5\% of $\mathrm{CCT}_{\mathrm{2A}}=40.69\,$ms) for $D_p=10$, and from $19.25\,$ms to $48.56\,$ms (91.7\% of $52.94\,$ms) for $D_p=20$. Simultaneously, the formally proved local threshold $\tau_{i,\mathrm{loc}}^{\max}$ reaches $11.89\,$ms ($D_p=10$, 67.1\% of $\tau_i^{\mathrm{Hopf}}=17.72\,$ms vs.\ $0.76\,$ms Euclidean ISS), $22.71\,$ms ($D_p=20$), and $17.17\,$ms ($N=1$, 73.7\% of $23.29\,$ms).
+
+\subsection{Multi-GFM Scaling (\texorpdfstring{$N=3$}{N=3}) and Kundur-Style Four-GFM System (\texorpdfstring{$N=4$}{N=4})}
+We scale both $V_{\mathrm{2A}}$ and adaptive $V_{\mathrm{2B}}$ ($\tau_i=2\,$ms) to four $N=3$ networks (radial and ring, circular and insertion) and a four-GFM Kundur-style two-area system using the converter parameters of~\cite{avila2024impact} (Table~5: $H=[4.5,4.5,4.175,6.175]\,$s, $D=20$, $I_{\max}=1.25\,$pu, $X_f=X_{\mathrm{tr}}=0.15\,$pu) on a Kron-reduced two-area susceptance matrix based on~\cite{kundur1994power} ($P_0=[0.30,0.20,-0.25,-0.25]\,$pu). Because uniform hypercube sampling decays as $r^d$ in 8D--11D, every network is verified both via bus-fault CCTs and via \emph{Cholesky-whitened interior time-domain trajectories} (30 trajectories in Level~2A + 25 in Level~2B with $\tilde x_f(0)\ne 0$ per network, totaling 275 trajectories).
+
+\begin{table*}[!t]
+\centering
+\caption{Multi-GFM Extended Certification ($N=3$ and Kundur-Style $N=4$, $\tau_i=2\,$ms): 0/275 Interior Whitened Violations}
+\label{tab:n3_kundur}
+\setlength{\tabcolsep}{5.0pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Network & CCT 2A: $E_{\mathrm{acop}}\to V_{\mathrm{2A}}$ / True (ms) & CCT 2B: $\theta_c^*\to\theta_c(\tau_i)$ / True (ms) & $\tau_{i,\mathrm{loc}}^{\max}$ / Hopf (ms) & $\max(\dot V/V)$ (2A / 2B) & Wh.\ Viol. \\
+\midrule
+$N=3$ Rad.\ C & 44.19 $\to$ \textbf{49.44} / 57.31 & 3.94 $\to$ \textbf{39.81} / 57.75 & \textbf{8.80} / 11.06 & $-0.93$ / $-0.64$ & 0/55 \\
+$N=3$ Rad.\ I & 35.44 $\to$ \textbf{45.06} / 51.62 & 2.62 $\to$ \textbf{31.94} / 52.06 & \textbf{8.80} / 11.06 & $-0.91$ / $-0.65$ & 0/55 \\
+$N=3$ Ring C & 52.94 $\to$ \textbf{58.62} / 67.38 & 18.37 $\to$ \textbf{48.12} / 67.38 & \textbf{8.36} / 10.15 & $-0.45$ / $-0.62$ & 0/55 \\
+$N=3$ Ring I & 50.31 $\to$ \textbf{61.25} / 69.12 & 12.25 $\to$ \textbf{46.38} / 69.12 & \textbf{8.36} / 10.15 & $-0.35$ / $-0.70$ & 0/55 \\
+Kundur $N=4$ & 174.66 $\to$ \textbf{227.81} / 437.63 & 127.12 $\to$ \textbf{216.84} / 437.34 & \textbf{22.96} / 29.31 & $-0.62$ / $-0.36$ & 0/55 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.81\textwidth]{figuras/fig5_scaling_n3_kundur.pdf}
+\caption{Multi-GFM scaling: (a) certified vs.\ true CCT across all four $N=3$ networks (bus-3 fault) and Kundur $N=4$ (bus-1 fault, $\tau_i=2\,$ms); (b) Kundur $N=4$ post-fault Level~2B simulation at $0.98\,\mathrm{CCT}_{\mathrm{2B}}$ confirming strict decay of $V_{\mathrm{comp}}(t)$ and internal voltages $E_k(t)\in[0.947,1.002]\,$pu well inside $[0.75,1.25]\,$pu.}
+\label{fig:fig5}
+\end{figure*}
+
+Table~\ref{tab:n3_kundur} and Fig.~\ref{fig:fig5} confirm consistent scalability: adaptive Level~2B CCT improves by $10.1\times$ ($N=3$ radial circular), $12.2\times$ ($N=3$ radial insertion), $2.6\times$--$3.8\times$ ($N=3$ ring), and $+70.6\%$ in Kundur $N=4$ ($127.12\to 216.84\,$ms, capturing 95.2\% of $\mathrm{CCT}_{\mathrm{2A}}=227.81\,$ms), with proved $\tau_{i,\mathrm{loc}}^{\max}$ reaching 78.3\%--82.4\% of $\tau_i^{\mathrm{Hopf}}$ and 0/275 trajectory violations ($E_k(t)\in[0.848,1.193]\,$pu overall; $[0.947,1.002]\,$pu post-fault in Kundur $N=4$).
+
+\section{Discussion, Rigor Accounting, and Limitations}
+
+Table~\ref{tab:rigor} provides an explicit accounting separating formally proved guarantees from high-dimensional numerical certifications.
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\caption{Transparent Accounting of Formally Proved vs.\ Numerically Verified Guarantees}
+\label{tab:rigor}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{4.00cm} >{\raggedright\arraybackslash}p{1.25cm} >{\raggedright\arraybackslash}p{2.90cm} @{}}
+\toprule
+Component & Status & Verification Method \\
+\midrule
+Coupled gradient $C^1$ (Thm.~\ref{thm:danskin}), Bregman $W_{\mathrm{tot}}$ (Prop.~\ref{prop:bregman}), $\dot z$ invariance (Lem.~\ref{lem:zdot}) & \textbf{Proved} & Danskin envelope + exact calculus \\
+\addlinespace[2.5pt]
+Strict $V, V_{\mathrm{2A}}$ derivatives, local LMIs, $\varepsilon_{\max,\mathrm{2A}}$, $(c_1,\dots,c_4,\lambda_{\min})$ (Thms.~\ref{thm:strict_red}--\ref{thm:strict_2a}) & \textbf{Proved} & Closed-form algebra + Schur complement \\
+\addlinespace[2.5pt]
+1-DoF reduced ROA levels $c^*$ (Via~A) and piecewise SOS (Thm.~\ref{thm:sos}) & \textbf{Proved} & Interval B\&B w/ $u_{\mathrm{err}}$; Clarabel SDP res.\ $\le 3.1\times 10^{-9}$ \\
+\addlinespace[2.5pt]
+Saberi--Khalil inequality (Thm.~\ref{thm:sk_2b}), $\tau_{i,\mathrm{loc}}^{\max}$, and adaptive $\theta_c(\tau_i)$ (Prop.~\ref{prop:adaptive_theta}) & \textbf{Proved} & $2\times 2$ quadratic roots + Clarke + gen.\ eigs \\
+\addlinespace[2.5pt]
+Global nonlinear $c^*$ and regional $\tau_i^{\max}(c_s)$ in 3D--19D ($N\ge 2$ ext., $N\ge 3$ red.) & \textbf{Num.\ Ver.} & Normalized CEGIS (exact $\tilde x_f^*$, Powell in $x_s$), 0/275 whitened viol., 43 pytest tests \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three honest modeling limitations define clear directions for future work:
+\begin{enumerate}
+\item \emph{Lossy $R+jX$ lines and non-reactive limiters:} Extending beyond inductive Kron networks and reactive ports ($\phi=\pi/2$) to lossy lines, asymmetrical negative-sequence faults~\cite{kim2025asymmetrical}, and constant-angle current limiters (CACRS) exhibiting saturated equilibria (\texttt{satSEP})~\cite{arjomandi2025modeling} breaks the gradient structure $P_e=\nabla_\theta U_{\mathrm{eff}}$ and motivates future neural-verified Lyapunov certificates.
+\item \emph{Global certification in high dimensions:} While local LMIs, $\tau_{i,\mathrm{loc}}^{\max}$, and 1-DoF ROAs are proved without sampling gaps, global $c^*$ in 5D--19D relies on normalized adversarial CEGIS and heuristic UEP enumeration (shared with~\cite{zhou2026energy,chiang1988stability}).
+\item \emph{Low-damping Pareto tradeoff:} At very low damping ($D_p=5$, $\zeta\approx 0.066$), maximizing total reduced-angle ROA area traded $0.36\,$ms of first-quadrant CCT ($39.07$ vs.\ $39.43\,$ms); directional CCT-weighted parameter selection easily resolves this when CCT is the primary objective.
+\end{enumerate}
+
+\section{Conclusion}
+We presented a unified, globally $C^1$ strict Lyapunov framework for transient stability of multi-GFM networks under current limiting that bridges reduced angle models, dynamic $q$--$V$ voltage droop, and fast $dq$ inner current loops. By proving the exact coupled gradient identity across all $2^N$ saturation regimes, exploiting a damped-momentum invariant to credit dissipation, and deriving $\tau_i$-adaptive Saberi--Khalil weighting under an intrinsic dissipation norm, the proposed certificates more than double certified ROA coverage in reduced benchmarks, eliminate 4.0\%--20.7\% false positives of reduced-angle models under voltage and inner-loop dynamics, certify joint angle--voltage corridors up to 78\%--82\% of the exact physical Hopf limit, and scale cleanly to $N=3$ and Kundur-style $N=4$ networks with zero violations across all automated adversarial and time-domain tests.
+
+\section*{Acknowledgment}
+The author acknowledges the use of the Google Gemini / Antigravity AI coding assistant to assist with Python code implementation, automated testing, LaTeX formatting, and language editing across Sections~I--VII. All mathematical formulations, proofs, modeling assumptions, numerical verifications, and scientific conclusions were independently reviewed, verified, and validated by the human author, who takes full responsibility for the accuracy and integrity of this manuscript and its companion code.
+
+\IEEEtriggeratref{5}
+\bibliographystyle{IEEEtran}
+\bibliography{referencias}
+
+\end{document}

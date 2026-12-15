@@ -1,0 +1,97 @@
+{
+  "accuracy": [
+    {
+      "topology": "radial",
+      "kind": "circular",
+      "sat_counts_covered": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_gnorm_newton": 6.570503966505754e-14,
+      "max_dU_vs_lbfgs": 4.440892098500626e-16,
+      "max_dU_vs_root": 8.881784197001252e-16,
+      "max_dPe_vs_root": 5.412337245047638e-14,
+      "max_dV_nondeg_vs_root": 5.671156247208871e-14
+    },
+    {
+      "topology": "ring",
+      "kind": "circular",
+      "sat_counts_covered": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_gnorm_newton": 5.1381140771057906e-14,
+      "max_dU_vs_lbfgs": 8.881784197001252e-16,
+      "max_dU_vs_root": 1.3322676295501878e-15,
+      "max_dPe_vs_root": 1.7555401576885288e-14,
+      "max_dV_nondeg_vs_root": 1.5488570235856733e-14
+    },
+    {
+      "topology": "radial",
+      "kind": "insertion",
+      "sat_counts_covered": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_gnorm_newton": 4.1744385725905886e-14,
+      "max_dU_vs_lbfgs": 2.6645352591003757e-15,
+      "max_dU_vs_root": 1.7763568394002505e-15,
+      "max_dPe_vs_root": 3.4763858458575214e-14,
+      "max_dV_nondeg_vs_root": 1.1860695009731333e-14
+    },
+    {
+      "topology": "ring",
+      "kind": "insertion",
+      "sat_counts_covered": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_gnorm_newton": 1.157614619775149e-13,
+      "max_dU_vs_lbfgs": 2.6645352591003757e-15,
+      "max_dU_vs_root": 2.220446049250313e-15,
+      "max_dPe_vs_root": 5.268008251846368e-14,
+      "max_dV_nondeg_vs_root": 2.4577088117148004e-14
+    }
+  ],
+  "degenerate_N2": {
+    "max_dU": 4.440892098500626e-16,
+    "max_dPe": 3.3306690738754696e-16
+  },
+  "speedups": [
+    {
+      "N": 3,
+      "newton_ms": 279.165699999794,
+      "lbfgs_ms": 5698.3388000007835,
+      "speedup": 20.412030561078915,
+      "nfev_newton": 896,
+      "nfev_lbfgs": 908,
+      "end_state_diff": 5.440269720586276e-05
+    },
+    {
+      "N": 4,
+      "newton_ms": 157.768600000054,
+      "lbfgs_ms": 5926.6881000003195,
+      "speedup": 37.565701286556965,
+      "nfev_newton": 824,
+      "nfev_lbfgs": 800,
+      "end_state_diff": 2.9762725733802065e-05
+    },
+    {
+      "N": 5,
+      "newton_ms": 144.91160000034142,
+      "lbfgs_ms": 6424.742299999707,
+      "speedup": 44.33559701214099,
+      "nfev_newton": 782,
+      "nfev_lbfgs": 770,
+      "end_state_diff": 2.756768820252886e-05
+    }
+  ]
+}

@@ -1,0 +1,426 @@
+{
+  "elapsed_s": 577.4875286999959,
+  "cases": [
+    {
+      "params": {
+        "kind": "circular",
+        "Dp": 10.0,
+        "H": 1.0,
+        "nq": 0.05,
+        "tau_v": 0.05,
+        "tau_i": 0.002,
+        "E_min": 0.75,
+        "E_max": 1.25
+      },
+      "reduced_energy_on_2a": {
+        "n_tested": 150,
+        "n_sync_fail": 0,
+        "n_volt_fail": 0,
+        "n_joint_fail": 0,
+        "rate_sync_fail": 0.0,
+        "rate_joint_fail": 0.0,
+        "worst_min_E": 0.97397295952384,
+        "examples": []
+      },
+      "reduced_via_a_on_2a": {
+        "n_tested": 150,
+        "n_sync_fail": 0,
+        "n_volt_fail": 0,
+        "n_joint_fail": 0,
+        "rate_sync_fail": 0.0,
+        "rate_joint_fail": 0.0,
+        "worst_min_E": 0.975223108555138,
+        "examples": []
+      },
+      "reduced_energy_on_2b": {
+        "n_tested": 150,
+        "n_sync_fail": 0,
+        "n_volt_fail": 0,
+        "n_joint_fail": 0,
+        "rate_sync_fail": 0.0,
+        "rate_joint_fail": 0.0,
+        "worst_min_E": 0.9739927885602047,
+        "examples": []
+      },
+      "reduced_via_a_on_2b": {
+        "n_tested": 150,
+        "n_sync_fail": 0,
+        "n_volt_fail": 0,
+        "n_joint_fail": 0,
+        "rate_sync_fail": 0.0,
+        "rate_joint_fail": 0.0,
+        "worst_min_E": 0.9734552167468761,
+        "examples": []
+      },
+      "critical_jump_deg": {
+        "reduced_energy": 61.00756390378149,
+        "ext_2a_sync": 58.83739071436244,
+        "ext_2a_joint": 58.83739071436244,
+        "ext_2b_sync": 58.830374687839814
+      },
+      "reduced_energy_on_2a_with_sag": {
+        "n_tested": 150,
+        "n_sync_fail": 6,
+        "n_volt_fail": 0,
+        "n_joint_fail": 6,
+        "rate_sync_fail": 0.04,
+        "rate_volt_fail": 0.0,
+        "rate_joint_fail": 0.04,
+        "worst_min_E": 0.7705862922476656
+      },
+      "reduced_via_a_on_2a_with_sag": {
+        "n_tested": 150,
+        "n_sync_fail": 4,
+        "n_volt_fail": 0,
+        "n_joint_fail": 4,
+        "rate_sync_fail": 0.02666666666666667,
+        "rate_volt_fail": 0.0,
+        "rate_joint_fail": 0.02666666666666667,
+        "worst_min_E": 0.7752848124381053
+      },
+      "cct_bus_short_ms": {
+        "true_2a_joint": 46.38,
+        "reduced_energy": 41.12,
+        "reduced_via_a": 46.38,
+        "reduced_via_a_is_nonconservative": false,
+        "reduced_energy_is_nonconservative": false
+      }
+    },
+    {
+      "params": {
+        "kind": "circular",
+        "Dp": 10.0,
+        "H": 1.0,
+        "nq": 0.1,
+        "tau_v": 0.05,
+        "tau_i": 0.005,
+        "E_min": 0.75,
+        "E_max": 1.25
+      },
+      "reduced_energy_on_2a": {
+        "n_tested": 150,
+        "n_sync_fail": 0,
+        "n_volt_fail": 0,
+        "n_joint_fail": 0,
+        "rate_sync_fail": 0.0,
+        "rate_joint_fail": 0.0,
+        "worst_min_E": 0.947869881366217,
+        "examples": []
+      },
+      "reduced_via_a_on_2a": {
+        "n_tested": 150,
+        "n_sync_fail": 0,
+        "n_volt_fail": 0,
+        "n_joint_fail": 0,
+        "rate_sync_fail": 0.0,
+        "rate_joint_fail": 0.0,
+        "worst_min_E": 0.950787936450455,
+        "examples": []
+      },
+      "reduced_energy_on_2b": {
+        "n_tested": 150,
+        "n_sync_fail": 0,
+        "n_volt_fail": 0,
+        "n_joint_fail": 0,
+        "rate_sync_fail": 0.0,
+        "rate_joint_fail": 0.0,
+        "worst_min_E": 0.9482174072426274,
+        "examples": []
+      },
+      "reduced_via_a_on_2b": {
+        "n_tested": 150,
+        "n_sync_fail": 13,
+        "n_volt_fail": 0,
+        "n_joint_fail": 13,
+        "rate_sync_fail": 0.08666666666666667,
+        "rate_joint_fail": 0.08666666666666667,
+        "worst_min_E": 0.9184597611566117,
+        "examples": [
+          {
+            "delta_deg": 8.43494116859215,
+            "w_delta": -11.765444279312824,
+            "sync_ok": false,
+            "volt_ok": true,
+            "min_E": 0.9184622893339021
+          },
+          {
+            "delta_deg": 9.523476143684634,
+            "w_delta": 10.70247430561733,
+            "sync_ok": false,
+            "volt_ok": true,
+            "min_E": 0.9184669742292926
+          },
+          {
+            "delta_deg": 27.278176839865992,
+            "w_delta": 12.440119763370326,
+            "sync_ok": false,
+            "volt_ok": true,
+            "min_E": 0.9184639696925829
+          },
+          {
+            "delta_deg": 20.176077917483543,
+            "w_delta": -15.239070274828272,
+            "sync_ok": false,
+            "volt_ok": true,
+            "min_E": 0.9184889147487828
+          },
+          {
+            "delta_deg": 22.27123300598759,
+            "w_delta": -15.48685048223664,
+            "sync_ok": false,
+            "volt_ok": true,
+            "min_E": 0.9184810424804243
+          }
+        ]
+      },
+      "critical_jump_deg": {
+        "reduced_energy": 61.00756390378149,
+        "ext_2a_sync": 56.75830818815616,
+        "ext_2a_joint": 56.75830818815616,
+        "ext_2b_sync": 56.72322805554301
+      },
+      "reduced_energy_on_2a_with_sag": {
+        "n_tested": 150,
+        "n_sync_fail": 9,
+        "n_volt_fail": 0,
+        "n_joint_fail": 9,
+        "rate_sync_fail": 0.06,
+        "rate_volt_fail": 0.0,
+        "rate_joint_fail": 0.06,
+        "worst_min_E": 0.7701576650597772
+      },
+      "reduced_via_a_on_2a_with_sag": {
+        "n_tested": 150,
+        "n_sync_fail": 10,
+        "n_volt_fail": 0,
+        "n_joint_fail": 10,
+        "rate_sync_fail": 0.06666666666666667,
+        "rate_volt_fail": 0.0,
+        "rate_joint_fail": 0.06666666666666667,
+        "worst_min_E": 0.7706138011058737
+      },
+      "cct_bus_short_ms": {
+        "true_2a_joint": 43.75,
+        "reduced_energy": 41.12,
+        "reduced_via_a": 46.38,
+        "reduced_via_a_is_nonconservative": true,
+        "reduced_energy_is_nonconservative": false
+      }
+    },
+    {
+      "params": {
+        "kind": "circular",
+        "Dp": 10.0,
+        "H": 1.0,
+        "nq": 0.2,
+        "tau_v": 0.05,
+        "tau_i": 0.01,
+        "E_min": 0.75,
+        "E_max": 1.25
+      },
+      "reduced_energy_on_2a": {
+        "n_tested": 150,
+        "n_sync_fail": 4,
+        "n_volt_fail": 0,
+        "n_joint_fail": 4,
+        "rate_sync_fail": 0.02666666666666667,
+        "rate_joint_fail": 0.02666666666666667,
+        "worst_min_E": 0.8521521426355957,
+        "examples": [
+          {
+            "delta_deg": 77.19822112247827,
+            "w_delta": 3.4401068519775606,
+            "sync_ok": false,
+            "volt_ok": true,
+            "min_E": 0.8523702342201313
+          },
+          {
+            "delta_deg": 89.25593088903307,
+            "w_delta": 0.25430476281694325,
+            "sync_ok": false,
+            "volt_ok": true,
+            "min_E": 0.8521521426355957
+          },
+          {
+            "delta_deg": 71.6340698173638,
+            "w_delta": 4.685645672357076,
+            "sync_ok": false,
+            "volt_ok": true,
+            "min_E": 0.852267473152992
+          },
+          {
+            "delta_deg": 80.41893980886843,
+            "w_delta": 2.7259236384930787,
+            "sync_ok": false,
+            "volt_ok": true,
+            "min_E": 0.8521635960381102
+          }
+        ]
+      },
+      "reduced_via_a_on_2a": {
+        "n_tested": 150,
+        "n_sync_fail": 5,
+        "n_volt_fail": 0,
+        "n_joint_fail": 5,
+        "rate_sync_fail": 0.03333333333333333,
+        "rate_joint_fail": 0.03333333333333333,
+        "worst_min_E": 0.8521566290943974,
+        "examples": [
+          {
+            "delta_deg": 27.278176839865992,
+            "w_delta": 12.440119763370326,
+            "sync_ok": false,
+            "volt_ok": true,
+            "min_E": 0.8524398721392544
+          },
+          {
+            "delta_deg": 0.5921502205490675,
+            "w_delta": 8.705371538873592,
+            "sync_ok": false,
+            "volt_ok": true,
+            "min_E": 0.8521566290943974
+          },
+          {
+            "delta_deg": 77.7271362909586,
+            "w_delta": 3.0022728763230973,
+            "sync_ok": false,
+            "volt_ok": true,
+            "min_E": 0.8524797326976028
+          },
+          {
+            "delta_deg": 59.5994235210965,
+            "w_delta": 7.111449881116002,
+            "sync_ok": false,
+            "volt_ok": true,
+            "min_E": 0.8525419228391105
+          },
+          {
+            "delta_deg": 25.32396978114214,
+            "w_delta": 12.438606472142638,
+            "sync_ok": false,
+            "volt_ok": true,
+            "min_E": 0.8521758518678879
+          }
+        ]
+      },
+      "reduced_energy_on_2b": {
+        "n_tested": 150,
+        "n_sync_fail": 4,
+        "n_volt_fail": 0,
+        "n_joint_fail": 4,
+        "rate_sync_fail": 0.02666666666666667,
+        "rate_joint_fail": 0.02666666666666667,
+        "worst_min_E": 0.8521855217687432,
+        "examples": [
+          {
+            "delta_deg": 77.19822112247827,
+            "w_delta": 3.4401068519775606,
+            "sync_ok": false,
+            "volt_ok": true,
+            "min_E": 0.8521943255454167
+          },
+          {
+            "delta_deg": 89.25593088903307,
+            "w_delta": 0.25430476281694325,
+            "sync_ok": false,
+            "volt_ok": true,
+            "min_E": 0.8522337328245286
+          },
+          {
+            "delta_deg": 71.6340698173638,
+            "w_delta": 4.685645672357076,
+            "sync_ok": false,
+            "volt_ok": true,
+            "min_E": 0.8522161781478834
+          },
+          {
+            "delta_deg": 80.41893980886843,
+            "w_delta": 2.7259236384930787,
+            "sync_ok": false,
+            "volt_ok": true,
+            "min_E": 0.8521855217687432
+          }
+        ]
+      },
+      "reduced_via_a_on_2b": {
+        "n_tested": 150,
+        "n_sync_fail": 31,
+        "n_volt_fail": 0,
+        "n_joint_fail": 31,
+        "rate_sync_fail": 0.20666666666666667,
+        "rate_joint_fail": 0.20666666666666667,
+        "worst_min_E": 0.8521944939263981,
+        "examples": [
+          {
+            "delta_deg": 8.43494116859215,
+            "w_delta": -11.765444279312824,
+            "sync_ok": false,
+            "volt_ok": true,
+            "min_E": 0.8524243343504936
+          },
+          {
+            "delta_deg": 9.523476143684634,
+            "w_delta": 10.70247430561733,
+            "sync_ok": false,
+            "volt_ok": true,
+            "min_E": 0.8523761382441805
+          },
+          {
+            "delta_deg": 27.278176839865992,
+            "w_delta": 12.440119763370326,
+            "sync_ok": false,
+            "volt_ok": true,
+            "min_E": 0.8522986046968153
+          },
+          {
+            "delta_deg": 20.176077917483543,
+            "w_delta": -15.239070274828272,
+            "sync_ok": false,
+            "volt_ok": true,
+            "min_E": 0.8525803434563594
+          },
+          {
+            "delta_deg": 28.493991631538993,
+            "w_delta": -13.602541315824226,
+            "sync_ok": false,
+            "volt_ok": true,
+            "min_E": 0.8521968991066575
+          }
+        ]
+      },
+      "critical_jump_deg": {
+        "reduced_energy": 61.00756390378149,
+        "ext_2a_sync": 52.87844552114131,
+        "ext_2a_joint": 52.87844552114131,
+        "ext_2b_sync": 52.75917307025658
+      },
+      "reduced_energy_on_2a_with_sag": {
+        "n_tested": 150,
+        "n_sync_fail": 9,
+        "n_volt_fail": 0,
+        "n_joint_fail": 9,
+        "rate_sync_fail": 0.06,
+        "rate_volt_fail": 0.0,
+        "rate_joint_fail": 0.06,
+        "worst_min_E": 0.7713167706968069
+      },
+      "reduced_via_a_on_2a_with_sag": {
+        "n_tested": 150,
+        "n_sync_fail": 19,
+        "n_volt_fail": 0,
+        "n_joint_fail": 19,
+        "rate_sync_fail": 0.12666666666666668,
+        "rate_volt_fail": 0.0,
+        "rate_joint_fail": 0.12666666666666668,
+        "worst_min_E": 0.7703876767711146
+      },
+      "cct_bus_short_ms": {
+        "true_2a_joint": 38.5,
+        "reduced_energy": 41.12,
+        "reduced_via_a": 46.38,
+        "reduced_via_a_is_nonconservative": true,
+        "reduced_energy_is_nonconservative": true
+      }
+    }
+  ]
+}

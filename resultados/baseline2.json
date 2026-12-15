@@ -1,0 +1,258 @@
+{
+  "Ecr_1.4_1.4": 0.2874037351757164,
+  "Ecr_1.2_1.4_equals_1.2_1.2": true,
+  "table_vs_paper": [
+    {
+      "item": "Ecr circular (p.7)",
+      "paper": 0.16094,
+      "reproduzido": 0.16094038573107075,
+      "erro_rel": 2.396738354362666e-06,
+      "nota": ""
+    },
+    {
+      "item": "Ecr insercao (p.7)",
+      "paper": 0.07583,
+      "reproduzido": 0.07583258286582516,
+      "erro_rel": 3.406126632154212e-05,
+      "nota": ""
+    },
+    {
+      "item": "salto critico circular, deg (Tab.II)",
+      "paper": 60.98,
+      "reproduzido": 61.00756390378149,
+      "erro_rel": 0.00045201547690211887,
+      "nota": "UEP - SEP; limiar de energia (ROA exata em w=0)"
+    },
+    {
+      "item": "salto critico insercao, deg (Tab.II)",
+      "paper": 52.53,
+      "reproduzido": 52.55680469369304,
+      "erro_rel": 0.0005102740090050925,
+      "nota": ""
+    },
+    {
+      "item": "delta apos salto 55 deg (p.7: 90.40)",
+      "paper": 90.4,
+      "reproduzido": 90.37180630466128,
+      "erro_rel": 0.00031187716082664525,
+      "nota": "SEP reproduzido = 35.372 deg"
+    },
+    {
+      "item": "E/Ecr, B2 circular (estado do artigo 50.07deg, 9.99 rad/s) (p.7: 1.203)",
+      "paper": 1.203,
+      "reproduzido": 1.202120026435787,
+      "erro_rel": 0.0007314825970183698,
+      "nota": ""
+    }
+  ],
+  "fault_clearing_states": [
+    {
+      "limiter": "circular",
+      "Tcl_ms": 26.5,
+      "delta_paper": 40.23,
+      "delta_mine": 40.21189634984166,
+      "w_paper": 5.71,
+      "w_mine": 6.23779888870337,
+      "err_delta": 0.00045000373249659,
+      "err_w": 0.09243413112143087,
+      "E_over_Ecr_mine": 0.40925368936754597,
+      "in_energy_set": true,
+      "in_true_roa": true
+    },
+    {
+      "limiter": "circular",
+      "Tcl_ms": 46.800000000000004,
+      "delta_paper": 50.07,
+      "delta_mine": 49.980212260535765,
+      "w_paper": 9.99,
+      "w_mine": 10.487298983050392,
+      "err_delta": 0.0017932442473384265,
+      "err_w": 0.04977967798302222,
+      "E_over_Ecr_mine": 1.3003013464540467,
+      "in_energy_set": false,
+      "in_true_roa": true
+    },
+    {
+      "limiter": "insertion",
+      "Tcl_ms": 26.200000000000003,
+      "delta_paper": 40.1,
+      "delta_mine": 40.10524435390974,
+      "w_paper": 5.29,
+      "w_mine": 6.171707807431394,
+      "err_delta": 0.00013078189301092788,
+      "err_w": 0.1666744437488458,
+      "E_over_Ecr_mine": 0.8491109751796942,
+      "in_energy_set": true,
+      "in_true_roa": true
+    },
+    {
+      "limiter": "insertion",
+      "Tcl_ms": 46.4,
+      "delta_paper": 49.77,
+      "delta_mine": 49.74077332932832,
+      "w_paper": 9.49,
+      "w_mine": 10.407663006670647,
+      "err_delta": 0.0005872346930215602,
+      "err_w": 0.09669789322135376,
+      "E_over_Ecr_mine": 2.6012542232016855,
+      "in_energy_set": false,
+      "in_true_roa": false
+    }
+  ],
+  "cct_ms": {
+    "circular": {
+      "true": 49.00932312011719,
+      "energy": 41.23687744140625
+    },
+    "insertion": {
+      "true": 37.14179992675781,
+      "energy": 28.440475463867188
+    },
+    "none": {
+      "true": 91.66717529296875,
+      "energy": 83.67538452148438
+    }
+  },
+  "dissipation_40deg_jump": {
+    "circular": {
+      "E0": 0.13260457477426807,
+      "max_dE_positive": 4.238052401622329e-20,
+      "max_residual_over_E0": 9.01947352124339e-06,
+      "final_delta_deg": 35.37180623818102
+    },
+    "insertion": {
+      "E0": 0.0690712693471712,
+      "max_dE_positive": 4.238023411491275e-20,
+      "max_residual_over_E0": 7.461480400260655e-06,
+      "final_delta_deg": 35.371806342102715
+    }
+  },
+  "conservatism": {
+    "circular H=1 Dp=10": {
+      "wcap40": {
+        "area_energy": 20.465894040449918,
+        "area_roa": 86.34143809615998,
+        "ratio": 0.23703443551237463
+      },
+      "wcap60": {
+        "area_energy": 20.465894040449918,
+        "area_roa": 99.07797831258866,
+        "ratio": 0.20656350067903598
+      },
+      "wcap100": {
+        "area_energy": 20.465894040449918,
+        "area_roa": 111.85378843718722,
+        "ratio": 0.18297005695021923
+      },
+      "angle_margin_ratio_w0": 1.0
+    },
+    "insertion H=1 Dp=10": {
+      "wcap40": {
+        "area_energy": 11.05921341598574,
+        "area_roa": 58.9834020711487,
+        "ratio": 0.18749704200930237
+      },
+      "wcap60": {
+        "area_energy": 11.05921341598574,
+        "area_roa": 67.93694113387966,
+        "ratio": 0.1627864491895793
+      },
+      "wcap100": {
+        "area_energy": 11.05921341598574,
+        "area_roa": 75.98727230870355,
+        "ratio": 0.14554033958551532
+      },
+      "angle_margin_ratio_w0": 1.0
+    },
+    "none H=1 Dp=10": {
+      "wcap40": {
+        "area_energy": 87.92321156013374,
+        "area_roa": 236.64046663165252,
+        "ratio": 0.3715476596696895
+      },
+      "wcap60": {
+        "area_energy": 87.92321156013374,
+        "area_roa": 276.85285259760207,
+        "ratio": 0.31758102087511336
+      },
+      "wcap100": {
+        "area_energy": 87.92321156013374,
+        "area_roa": 321.8168974521063,
+        "ratio": 0.2732088099047649
+      },
+      "angle_margin_ratio_w0": 1.0
+    },
+    "circular Dp=5": {
+      "wcap40": {
+        "area_energy": 20.465894040449918,
+        "area_roa": 51.129420437174176,
+        "ratio": 0.4002762766614498
+      },
+      "wcap60": {
+        "area_energy": 20.465894040449918,
+        "area_roa": 55.21349088684093,
+        "ratio": 0.3706683586153682
+      },
+      "wcap100": {
+        "area_energy": 20.465894040449918,
+        "area_roa": 57.13771638716469,
+        "ratio": 0.3581853692186995
+      },
+      "angle_margin_ratio_w0": 1.0
+    },
+    "circular Dp=20": {
+      "wcap40": {
+        "area_energy": 20.465894040449918,
+        "area_roa": 154.82815794441785,
+        "ratio": 0.132184573608355
+      },
+      "wcap60": {
+        "area_energy": 20.465894040449918,
+        "area_roa": 204.75330119771593,
+        "ratio": 0.09995391488554041
+      },
+      "wcap100": {
+        "area_energy": 20.465894040449918,
+        "area_roa": 281.0416428023885,
+        "ratio": 0.07282157133859447
+      },
+      "angle_margin_ratio_w0": 1.0
+    },
+    "circular H=0.5": {
+      "wcap40": {
+        "area_energy": 28.943144918094973,
+        "area_roa": 135.3241035533811,
+        "ratio": 0.21388018954566962
+      },
+      "wcap60": {
+        "area_energy": 28.943144918094973,
+        "area_roa": 169.41038384483056,
+        "ratio": 0.17084634519572958
+      },
+      "wcap100": {
+        "area_energy": 28.943144918094973,
+        "area_roa": 214.3482487605548,
+        "ratio": 0.135028604551031
+      },
+      "angle_margin_ratio_w0": 1.0
+    },
+    "circular H=2": {
+      "wcap40": {
+        "area_energy": 14.471572459047486,
+        "area_roa": 50.448742028896376,
+        "ratio": 0.28685695375235243
+      },
+      "wcap60": {
+        "area_energy": 14.471572459047486,
+        "area_roa": 54.50663253978322,
+        "ratio": 0.26550112866512154
+      },
+      "wcap100": {
+        "area_energy": 14.471572459047486,
+        "area_roa": 54.78152189697233,
+        "ratio": 0.2641688649370528
+      },
+      "angle_margin_ratio_w0": 1.0
+    }
+  }
+}
