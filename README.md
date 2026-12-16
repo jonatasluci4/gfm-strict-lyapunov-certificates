@@ -1,5 +1,7 @@
 # Strict Coupled Angle–Voltage–Current-Loop Lyapunov Certificates for Grid-Forming Converter Networks Under Current Limiting
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25269984.svg)](https://doi.org/10.5281/zenodo.25269984)
+
 Repositório completo de pesquisa, código, provas formais, verificação adversarial e manuscrito IEEE (`IEEEtran`) referente ao **Problema A**: estabilidade transitória de grandes sinais em redes com $N$ conversores *grid-forming* (GFM) sob limitação de corrente.
 
 ## Estrutura do Repositório
@@ -68,6 +70,7 @@ pdflatex manuscript_ieee.tex
 ## Autor e Licença
 - **Autor:** Jônatas Felipe Queiroz Lopez (IFBA — Campus Salvador; ORCID: [0009-0007-9621-9881](https://orcid.org/0009-0007-9621-9881))
 - **Repositório:** https://github.com/jonatasluci4/gfm-strict-lyapunov-certificates
+- **DOI Zenodo (`v1.0.0`):** [10.5281/zenodo.25269984](https://doi.org/10.5281/zenodo.25269984) *(Concept DOI para todas as versões: [10.5281/zenodo.25269983](https://doi.org/10.5281/zenodo.25269983))*
 - **Licença:** MIT ([LICENSE](LICENSE))
 
 ## Principais Documentos de Síntese
